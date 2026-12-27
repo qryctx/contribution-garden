@@ -18,6 +18,14 @@ inputs:
     description: "Garden type: flower, vegetable, orchard, forest, aquarium or space"
     required: false
     default: flower
+  lang:
+    description: "Garden language: zh or en"
+    required: false
+    default: zh
+  timezone:
+    description: "IANA timezone for the today marker, e.g. Asia/Shanghai (default UTC)"
+    required: false
+    default: ""
   output:
     description: Path of the SVG file to write
     required: false
@@ -36,6 +44,8 @@ runs:
         INPUT_USERNAME: ${{ inputs.username }}
         INPUT_THEME: ${{ inputs.theme }}
         INPUT_GARDEN_TYPE: ${{ inputs.garden-type }}
+        INPUT_LANG: ${{ inputs.lang }}
+        INPUT_TIMEZONE: ${{ inputs.timezone }}
         INPUT_OUTPUT: ${{ inputs.output }}
         INPUT_TOKEN: ${{ inputs.token }}
       run: node "${{ github.action_path }}/src/generate.mjs"

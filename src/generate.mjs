@@ -6,7 +6,7 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 
 const require = createRequire(import.meta.url);
-const { renderGardenSVG } = require('./garden.cjs');
+const { renderGardenSVG, validatePalette } = require('./garden.cjs');
 
 const username = process.env.INPUT_USERNAME || process.env.GITHUB_REPOSITORY_OWNER;
 const theme = process.env.INPUT_THEME || 'spring';
@@ -53,6 +53,10 @@ if (json.errors?.length) {
 }
 
 const LEVEL = { NONE: 0, FIRST_QUARTILE: 1, SECOND_QUARTILE: 2, THIRD_QUARTILE: 3, FOURTH_QUARTILE: 4 };
+if (!json.data?.user) {
+  console.error(`GitHub user "${username}" not found (or token cannot see them).`);
+  process.exit(1);
+}
 const weeks = json.data.user.contributionsCollection.contributionCalendar.weeks;
 const days = weeks.flatMap(w => w.contributionDays).map(d => ({
   date: d.date,
@@ -73,17 +77,28 @@ for (const repo of json.data.user.repositories?.nodes ?? []) {
 const topLang = [...langCounts.entries()].sort((a, b) => b[1].count - a[1].count)[0];
 const options = topLang ? { accent: topLang[1].color || undefined, language: topLang[0] } : {};
 options.type = process.env.INPUT_GARDEN_TYPE || 'flower';
+options.lang = process.env.INPUT_LANG || 'zh';
+if (process.env.INPUT_TIMEZONE) {
+  try {
+    options.today = new Intl.DateTimeFormat('en-CA', { timeZone: process.env.INPUT_TIMEZONE }).format(new Date());
+  } catch { console.warn(`Unknown timezone "${process.env.INPUT_TIMEZONE}", using UTC.`); }
+}
 
 // Community themes live in themes/<id>.json (see docs/THEMES.md).
 const { THEMES } = require('./garden.cjs');
 if (theme !== 'auto' && !THEMES[theme]) {
-  try {
-    const { readFileSync } = await import('node:fs');
-    const community = JSON.parse(readFileSync(new URL(`../themes/${theme}.json`, import.meta.url), 'utf8'));
-    options.palette = community.palette;
-    console.log(`Using community theme "${community.name}" by ${community.author}`);
-  } catch {
-    console.warn(`Theme "${theme}" not found, falling back to spring.`);
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(theme)) {
+    console.warn(`Invalid theme id "${theme}", falling back to spring.`);
+  } else {
+    try {
+      const { readFileSync } = await import('node:fs');
+      const community = JSON.parse(readFileSync(new URL(`../themes/${theme}.json`, import.meta.url), 'utf8'));
+      if (!validatePalette(community.palette)) throw new Error('palette failed color validation');
+      options.palette = community.palette;
+      console.log(`Using community theme "${community.name}" by ${community.author}`);
+    } catch (e) {
+      console.warn(`Theme "${theme}" not usable (${e.message}), falling back to spring.`);
+    }
   }
 }
 

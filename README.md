@@ -113,6 +113,8 @@ stays on your theme forever.
 | Input | Default | Description |
 |---|---|---|
 | `username` | repository owner | Whose garden to grow |
+| `lang` | `zh` | `zh` / `en` — language inside the garden |
+| `timezone` | UTC | IANA timezone for the today marker, e.g. `Asia/Shanghai` |
 | `theme` | `spring` | `auto` (follows the season), a built-in theme, or any [community theme](docs/THEMES.md) id |
 | `output` | `garden.svg` | Where to write the SVG |
 | `token` | `${{ github.token }}` | Token for reading the contribution calendar |

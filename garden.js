@@ -60,7 +60,7 @@
   }
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function f(n) { return Math.round(n * 10) / 10; }
+  function f(n) { return Math.round(n * 2) / 2; } // half-pixel precision keeps the SVG lean
 
   /* ---- plant drawing: origin at (x, groundY), grows upward ---- */
   function leaf(x, y, s, flip, t) {
@@ -143,7 +143,7 @@
         else if (sp === 4) inner += '<path d="M' + f(x + 3.4 * s) + ' ' + f(topY - 8 * s) + ' a' + f(5.4 * s) + ' ' + f(5.4 * s) + ' 0 1 0 ' + f(3.4 * s) + ' ' + f(9.4 * s) + ' a' + f(6.8 * s) + ' ' + f(6.8 * s) + ' 0 1 1 ' + f(-3.4 * s) + ' ' + f(-9.4 * s) + 'Z" fill="' + t.center + '"/>';
         else inner += '<ellipse cx="' + f(x) + '" cy="' + f(topY - 3 * s) + '" rx="' + f(7 * s) + '" ry="' + f(3 * s) + '" fill="#a8dadc"/><path d="M' + f(x - 4 * s) + ' ' + f(topY - 4.4 * s) + ' a' + f(4.4 * s) + ' ' + f(3.4 * s) + ' 0 0 1 ' + f(8 * s) + ' 0Z" fill="#e8f6f3"/><circle cx="' + f(x - 3 * s) + '" cy="' + f(topY - 2.6 * s) + '" r="' + f(1.1 * s) + '" fill="#ffd166"/><circle cx="' + f(x) + '" cy="' + f(topY - 1.8 * s) + '" r="' + f(1.1 * s) + '" fill="#ffd166"/><circle cx="' + f(x + 3 * s) + '" cy="' + f(topY - 2.6 * s) + '" r="' + f(1.1 * s) + '" fill="#ffd166"/><path d="M' + f(x - 2.4 * s) + ' ' + f(topY) + ' l' + f(4.8 * s) + ' 0 l' + f(-2.4 * s) + ' ' + f(5 * s) + 'Z" fill="#ffd166" opacity=".55"/>';
       }
-      return shadow + '<g class="sway" style="transform-origin:' + f(x) + 'px ' + f(gy) + 'px;animation-delay:-' + delay + 's">' + inner + '</g>';
+      return shadow + '<g class="sway" style="--o:' + f(x) + 'px ' + f(gy) + 'px;animation-delay:-' + delay + 's">' + inner + '</g>';
     }
     if (level === 1) {
       inner += '<path d="M' + f(x) + ' ' + f(topY + 2) + ' q' + f(-4 * s) + ' ' + f(-1 * s) + ' ' + f(-4.6 * s) + ' ' + f(-4.6 * s) +
@@ -251,7 +251,7 @@
         '<circle cx="' + f(x + 0.6 * s) + '" cy="' + f(gy - 18 * s) + '" r="' + f(1.7 * s) + '" fill="' + c + '"/>';
       }
     }
-    return shadow + '<g class="sway" style="transform-origin:' + f(x) + 'px ' + f(gy) + 'px;animation-delay:-' + delay + 's">' + inner + '</g>';
+    return shadow + '<g class="sway" style="--o:' + f(x) + 'px ' + f(gy) + 'px;animation-delay:-' + delay + 's">' + inner + '</g>';
   }
 
   function resolveTheme(themeName, now) {
@@ -265,6 +265,24 @@
 
   function renderGardenSVG(days, username, themeName, sourceLabel, options) {
     options = options || {};
+    var lang = options.lang === 'en' ? 'en' : 'zh';
+    var L = lang === 'en' ? {
+      titles: { vegetable: "'s contribution vegetable patch", orchard: "'s contribution orchard", forest: "'s contribution forest", aquarium: "'s contribution aquarium", space: "'s space garden", flower: "'s contribution garden" },
+      stats: function (total, active, flowers, streak) { return total + ' contributions · ' + active + ' active days · ' + flowers + ' blooms · ' + streak + '-day streak'; },
+      months: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+      weekdays: ['Mon','','Wed','','Fri','','Sun'],
+      badge: function (n) { return n + '-day streak · sunshine'; },
+      footer: 'Contribution Garden · data: ', language: ' · main language ',
+      today: ' (today)', contributions: ' contributions', aria: "'s contribution garden"
+    } : {
+      titles: { vegetable: ' 的贡献菜园', orchard: ' 的贡献果园', forest: ' 的贡献森林', aquarium: ' 的贡献水族馆', space: ' 的太空花园', flower: ' 的贡献花园' },
+      stats: function (total, active, flowers, streak) { return '过去一年 ' + total + ' 次贡献 · 活跃 ' + active + ' 天 · 开花 ' + flowers + ' 朵 · 当前连续 ' + streak + ' 天'; },
+      months: ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'],
+      weekdays: ['一','','三','','五','','日'],
+      badge: function (n) { return '连续 ' + n + ' 天 · 阳光正好'; },
+      footer: 'Contribution Garden · 数据来源：', language: ' · 主力语言 ',
+      today: ' (today)', contributions: ' contributions', aria: ' 的贡献花园'
+    };
     themeName = resolveTheme(themeName, options.now);
     var base = options.palette || THEMES[themeName]; // community theme JSON
     var t = Object.assign({}, base, { flower: base.flower.slice() });
@@ -380,16 +398,15 @@
         : '<path d="M' + (catX - 13.8) + ' ' + (catY - 14.2) + ' q1.6 1.4 3.2 0 M' + (catX - 8.8) + ' ' + (catY - 14.2) + ' q1.6 1.4 3.2 0" stroke="' + (themeName === 'night' ? '#22303c' : '#ffffff') + '" stroke-width="1.2" fill="none" stroke-linecap="round"/>') +
       '</g>';
 
-    var font = "style=\"font-family:'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',system-ui,sans-serif\"";
 
     /* furrows + month/weekday labels */
-    var grid = '', months = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'], lastMonth = -1, lastLabelCol = -10;
+    var grid = '', months = L.months, lastMonth = -1, lastLabelCol = -10;
     for (var row = 0; row < 7; row++) {
       var y = gy0 + row * rowH + 14;
       grid += '<line x1="' + gx + '" y1="' + f(y + 3) + '" x2="' + (gx + gw) + '" y2="' + f(y + 3) + '" stroke="' + t.furrow + '" stroke-width="5" stroke-linecap="round" opacity=".55"/>';
     }
-    ['一', '', '三', '', '五', '', '日'].forEach(function (label, row) {
-      if (label) grid += '<text x="' + (gx - 14) + '" y="' + f(gy0 + row * rowH + 17) + '" font-size="11" fill="' + t.muted + '" text-anchor="middle" ' + font + '>周' + label + '</text>';
+    L.weekdays.forEach(function (label, row) {
+      if (label) grid += '<text x="' + (gx - 14) + '" y="' + f(gy0 + row * rowH + 17) + '" font-size="11" fill="' + t.muted + '" text-anchor="middle">' + (lang === 'en' ? label : '周' + label) + '</text>';
     });
     var cells = '';
     days.forEach(function (day, idx) {
@@ -397,9 +414,9 @@
       var x = gx + col * cw + cw / 2, gy = gy0 + row * rowH + 14;
       if (row === 0) {
         var m = parseInt(day.date.slice(5, 7), 10) - 1;
-        if (m !== lastMonth) { lastMonth = m; if (col - lastLabelCol >= 3) { lastLabelCol = col; grid += '<text x="' + f(gx + col * cw) + '" y="' + (gy0 - 8) + '" font-size="11" fill="' + t.muted + '" ' + font + '>' + months[m] + '</text>'; } }
+        if (m !== lastMonth) { lastMonth = m; if (col - lastLabelCol >= 3) { lastLabelCol = col; grid += '<text x="' + f(gx + col * cw) + '" y="' + (gy0 - 8) + '" font-size="11" fill="' + t.muted + '" ' + '>' + months[m] + '</text>'; } }
       }
-      var isToday = idx === days.length - 1;
+      var isToday = options.today ? day.date === options.today : idx === days.length - 1;
       cells += '<g><title>' + esc(day.date) + (isToday ? ' (today)' : '') + ' · ' + (day.count || 0) + ' contributions</title>' +
         (isToday ? '<circle cx="' + f(x) + '" cy="' + f(gy - 6) + '" r="10.5" fill="none" stroke="' + t.sun + '" stroke-width="1.8" stroke-dasharray="3 3" opacity=".95"/>' : '') +
         plant(x, gy, Math.min(day.level, 5), t, rnd, options.type || 'flower') + '</g>';
@@ -408,10 +425,10 @@
     var sproutIcon = '<g transform="translate(30,26)"><path d="M8 22 V10" stroke="' + t.stem + '" stroke-width="2.6" stroke-linecap="round"/>' +
       '<path d="M8 12 Q0 12 -1 4 Q7 4 8 12Z" fill="' + t.leaf + '"/>' +
       '<path d="M8 10 Q8 1 16 0 Q16 9 8 10Z" fill="' + t.leafDark + '"/></g>';
-    return '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + esc(username) + ' 的贡献花园">' +
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + esc(username) + L.aria + '"><title>' + esc(username) + L.aria + '</title>' +
       '<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + t.sky[0] + '"/><stop offset="1" stop-color="' + t.sky[1] + '"/></linearGradient></defs>' +
-      '<style>' +
-      '.sway{animation:sway 4.6s ease-in-out infinite alternate}' +
+      '<style>text{font-family:\'PingFang SC\',\'Microsoft YaHei\',\'Noto Sans CJK SC\',system-ui,sans-serif}' +
+      '.sway{animation:sway 4.6s ease-in-out infinite alternate;transform-origin:var(--o)}' +
       '@keyframes sway{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}' +
       '.rays{animation:spin 46s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}' +
       '.cloud{animation:drift 26s ease-in-out infinite alternate}@keyframes drift{from{transform:translateX(-14px)}to{transform:translateX(18px)}}' +
@@ -424,20 +441,29 @@
       '</style>' +
       '<rect width="' + W + '" height="' + H + '" rx="24" fill="url(#sky)"/>' + deco + hills +
       sproutIcon +
-      '<text x="60" y="48" font-size="25" font-weight="700" fill="' + t.ink + '" ' + font + '>' + esc(username) + ' 的' + ({vegetable:'贡献菜园',orchard:'贡献果园',forest:'贡献森林',aquarium:'贡献水族馆',space:'太空花园'}[options.type] || '贡献花园') + '</text>' +
-      '<text x="60" y="74" font-size="13.5" fill="' + t.muted + '" ' + font + '>过去一年 ' + total + ' 次贡献 · 活跃 ' + active + ' 天 · 开花 ' + flowers + ' 朵 · 当前连续 ' + streak + ' 天</text>' +
+      '<text x="60" y="48" font-size="25" font-weight="700" fill="' + t.ink + '" ' + '>' + esc(username) + (L.titles[options.type] || L.titles.flower) + '</text>' +
+      '<text x="60" y="74" font-size="13.5" fill="' + t.muted + '" ' + '>' + L.stats(total, active, flowers, streak) + '</text>' +
       '<rect x="28" y="92" width="' + (W - 56) + '" height="216" rx="18" fill="' + t.panel + '"/>' +
       grid + cells + extras + fence + cat +
       (streak >= 7
         ? '<g><rect x="' + (W - 196) + '" y="' + (H - 34) + '" width="160" height="24" rx="12" fill="' + t.sun + '"/>' +
-          '<text x="' + (W - 116) + '" y="' + (H - 18) + '" font-size="12.5" font-weight="700" fill="#5b3a00" text-anchor="middle" ' + font + '>连续 ' + streak + ' 天 · 阳光正好</text></g>'
+          '<text x="' + (W - 116) + '" y="' + (H - 18) + '" font-size="12.5" font-weight="700" fill="#5b3a00" text-anchor="middle" ' + '>' + L.badge(streak) + '</text></g>'
         : '') +
-      '<text x="36" y="' + (H - 14) + '" font-size="12" fill="' + t.muted + '" ' + font + '>Contribution Garden · 数据来源：' + esc(sourceLabel || '') +
-      (options.language ? ' · 主力语言 ' + esc(options.language) : '') + '</text>' +
+      '<text x="36" y="' + (H - 14) + '" font-size="12" fill="' + t.muted + '" ' + '>' + L.footer + esc(sourceLabel || '') +
+      (options.language ? L.language + esc(options.language) : '') + '</text>' +
       '</svg>';
   }
 
-  var api = { THEMES: THEMES, demoDays: demoDays, renderGardenSVG: renderGardenSVG, seededRand: seededRand, resolveTheme: resolveTheme };
+  /* Community palettes are untrusted input: only plain colors may reach the SVG. */
+  function validatePalette(palette) {
+    var color = /^(#[0-9a-fA-F]{3,8}|rgba?\(\s*[\d.]+\s*,\s*[\d.]+\s*,\s*[\d.]+\s*(,\s*[\d.]+\s*)?\))$/;
+    var keys = ['hill1','hill2','soil','furrow','leaf','leafDark','stem','center','sun','ink','muted','panel'];
+    if (!palette || !Array.isArray(palette.sky) || palette.sky.length !== 2 || !palette.sky.every(function (c) { return color.test(c); })) return false;
+    if (!Array.isArray(palette.flower) || palette.flower.length < 1 || palette.flower.length > 8 || !palette.flower.every(function (c) { return color.test(c); })) return false;
+    return keys.every(function (k) { return color.test(palette[k] || ''); });
+  }
+
+  var api = { THEMES: THEMES, validatePalette: validatePalette, demoDays: demoDays, renderGardenSVG: renderGardenSVG, seededRand: seededRand, resolveTheme: resolveTheme };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.ContributionGarden = api;
 })(typeof window !== 'undefined' ? window : globalThis);

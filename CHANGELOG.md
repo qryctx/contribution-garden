@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.5.0 — 2026-12-27
+- English gardens: new `lang` input (zh/en), language toggle in the generator
+- `timezone` input so the today marker matches your day
+- Security: community palettes are validated before reaching the SVG
+- Leaner SVG, CI on every PR, friendlier errors, updated contributing guide
+
 ## v1.4.0 — 2026-12-27
 - Garden types: flower, vegetable (with scarecrow), orchard, forest,
   aquarium (swimming fish) and space — combinable with every theme

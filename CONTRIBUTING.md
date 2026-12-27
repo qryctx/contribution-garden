@@ -2,20 +2,21 @@
 
 Thanks for helping the garden grow! 🌱
 
-## Add a theme
-A theme is a palette object in `src/garden.cjs` (`THEMES`). Copy an existing
-theme, change the colors, and add a preview:
+## Add a theme (easiest, no code)
+One JSON palette file in `themes/` — full guide in
+[docs/THEMES.md](docs/THEMES.md). Generate a preview with
+`node scripts/preview-theme.mjs <id>`.
 
-```bash
-node -e "const fs=require('fs');const G=require('./src/garden.cjs');fs.writeFileSync('docs/demo-<name>.svg',G.renderGardenSVG(G.demoDays('demo'),'demo','<name>','sample data'))"
-```
-
-## Add a flower species
-Flower drawing lives in `plant()` in `src/garden.cjs`. Level 4 picks a species
-at random — add yours to the rotation. Keep it dependency-free and drawn with
+## Add a species or garden type
+Plant drawing lives in `plant()` in `src/garden.cjs`, organized by level
+(1 sprout … 4 bloom, 5 tree) and garden type (`flower`, `vegetable`,
+`orchard`, `forest`, `aquarium`, `space`). Add yours to the rotation with
 basic SVG shapes (circles, ellipses, paths) so it renders everywhere.
+Keep it dependency-free.
 
-## Before you open a PR
-- `npm test` passes
-- The demo SVG still renders and animates
-- No new runtime dependencies
+## Ground rules
+- No new runtime dependencies; the renderer stays a single file.
+- Community palettes are validated (`validatePalette`) — plain colors only.
+- After editing `src/garden.cjs`, run `npm run sync-web` so the web
+  generator copy (`garden.js`) stays identical. CI checks this.
+- `npm test` passes; new themes/types get a demo SVG in `docs/`.

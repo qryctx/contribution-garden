@@ -58,6 +58,7 @@
       <button data-type="forest">🌲 森林</button>
       <button data-type="aquarium">🐠 水族馆</button>
       <button data-type="space">🚀 太空</button>
+      <button id="langToggle" style="margin-left:12px">🌐 English garden</button>
     </div>
     <p id="status"></p>
     <div id="stage"></div>
@@ -96,7 +97,7 @@
 <script src="garden.js"></script>
 <script>
 const $=s=>document.querySelector(s);
-let theme='spring', gardenType='flower', days=[], username='qryctx', sourceLabel='', svgText='';
+let theme='spring', gardenType='flower', gardenLang='zh', days=[], username='qryctx', sourceLabel='', svgText='';
 async function fetchDays(name){
   const res=await fetch('https://github-contributions-api.jogruber.de/v4/'+encodeURIComponent(name)+'?y=last');
   if(!res.ok) throw new Error('fetch failed');
@@ -104,7 +105,7 @@ async function fetchDays(name){
   return data.contributions.map(c=>({date:c.date,level:c.level,count:c.count}));
 }
 function render(){
-  svgText=ContributionGarden.renderGardenSVG(days,username,theme,sourceLabel,{type:gardenType});
+  svgText=ContributionGarden.renderGardenSVG(days,username,theme,sourceLabel,{type:gardenType,lang:gardenLang});
   $('#stage').innerHTML=svgText;
   $('#yaml').textContent=`name: Contribution Garden
 on:
@@ -122,6 +123,7 @@ jobs:
           username: \${{ github.repository_owner }}
           theme: ${theme}
           garden-type: ${gardenType}
+          lang: ${gardenLang}
       - run: |
           git add garden.svg
           git commit -m "🌱 garden update" || exit 0
@@ -145,6 +147,8 @@ $('#themes').addEventListener('click',e=>{const b=e.target.closest('button');if(
   document.querySelectorAll('#themes button').forEach(x=>x.classList.toggle('on',x===b));render();});
 document.querySelectorAll('#types button').forEach(b=>b.onclick=()=>{gardenType=b.dataset.type;
   document.querySelectorAll('#types button').forEach(x=>x.classList.toggle('on',x===b));render();});
+$('#langToggle').onclick=()=>{gardenLang=gardenLang==='zh'?'en':'zh';
+  $('#langToggle').textContent=gardenLang==='zh'?'🌐 English garden':'🌐 中文花园';render();};
 function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 $('#dlSvg').onclick=()=>download('garden.svg',new Blob([svgText],{type:'image/svg+xml'}));
 $('#dlPng').onclick=()=>{const img=new Image();const url=URL.createObjectURL(new Blob([svgText],{type:'image/svg+xml'}));

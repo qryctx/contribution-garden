@@ -71,3 +71,22 @@ test('all garden types render', () => {
     assert.ok(svg.startsWith('<svg') && svg.length > 5000, type);
   }
 });
+
+test('palette validation rejects injection', () => {
+  const good = JSON.parse(JSON.stringify(G.THEMES.spring));
+  assert.ok(G.validatePalette(good));
+  const evil = JSON.parse(JSON.stringify(G.THEMES.spring));
+  evil.ink = 'red"/><script>alert(1)</script>';
+  assert.ok(!G.validatePalette(evil));
+  const evil2 = JSON.parse(JSON.stringify(G.THEMES.spring));
+  evil2.flower = ['url(javascript:alert(1))'];
+  assert.ok(!G.validatePalette(evil2));
+});
+
+test('english garden and accent does not mutate theme', () => {
+  const before = G.THEMES.spring.flower[0];
+  const svg = G.renderGardenSVG(G.demoDays('octocat'), 'octocat', 'spring', 'sample', { lang: 'en', accent: '#123456' });
+  assert.ok(svg.includes("octocat's contribution garden"));
+  assert.ok(svg.includes('contributions'));
+  assert.equal(G.THEMES.spring.flower[0], before);
+});
