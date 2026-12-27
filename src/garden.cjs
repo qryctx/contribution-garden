@@ -60,7 +60,7 @@
   }
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function f(n) { return Math.round(n * 2) / 2; } // half-pixel precision keeps the SVG lean
+  function f(n) { return Math.round(n); } // integer coords: leaner SVG, identical at display size
 
   /* ---- plant drawing: origin at (x, groundY), grows upward ---- */
   function leaf(x, y, s, flip, t) {
@@ -143,7 +143,7 @@
         else if (sp === 4) inner += '<path d="M' + f(x + 3.4 * s) + ' ' + f(topY - 8 * s) + ' a' + f(5.4 * s) + ' ' + f(5.4 * s) + ' 0 1 0 ' + f(3.4 * s) + ' ' + f(9.4 * s) + ' a' + f(6.8 * s) + ' ' + f(6.8 * s) + ' 0 1 1 ' + f(-3.4 * s) + ' ' + f(-9.4 * s) + 'Z" fill="' + t.center + '"/>';
         else inner += '<ellipse cx="' + f(x) + '" cy="' + f(topY - 3 * s) + '" rx="' + f(7 * s) + '" ry="' + f(3 * s) + '" fill="#a8dadc"/><path d="M' + f(x - 4 * s) + ' ' + f(topY - 4.4 * s) + ' a' + f(4.4 * s) + ' ' + f(3.4 * s) + ' 0 0 1 ' + f(8 * s) + ' 0Z" fill="#e8f6f3"/><circle cx="' + f(x - 3 * s) + '" cy="' + f(topY - 2.6 * s) + '" r="' + f(1.1 * s) + '" fill="#ffd166"/><circle cx="' + f(x) + '" cy="' + f(topY - 1.8 * s) + '" r="' + f(1.1 * s) + '" fill="#ffd166"/><circle cx="' + f(x + 3 * s) + '" cy="' + f(topY - 2.6 * s) + '" r="' + f(1.1 * s) + '" fill="#ffd166"/><path d="M' + f(x - 2.4 * s) + ' ' + f(topY) + ' l' + f(4.8 * s) + ' 0 l' + f(-2.4 * s) + ' ' + f(5 * s) + 'Z" fill="#ffd166" opacity=".55"/>';
       }
-      return shadow + '<g class="sway" style="--o:' + f(x) + 'px ' + f(gy) + 'px;animation-delay:-' + delay + 's">' + inner + '</g>';
+      return (level >= 2 ? shadow : '') + inner;
     }
     if (level === 1) {
       inner += '<path d="M' + f(x) + ' ' + f(topY + 2) + ' q' + f(-4 * s) + ' ' + f(-1 * s) + ' ' + f(-4.6 * s) + ' ' + f(-4.6 * s) +
@@ -251,7 +251,7 @@
         '<circle cx="' + f(x + 0.6 * s) + '" cy="' + f(gy - 18 * s) + '" r="' + f(1.7 * s) + '" fill="' + c + '"/>';
       }
     }
-    return shadow + '<g class="sway" style="--o:' + f(x) + 'px ' + f(gy) + 'px;animation-delay:-' + delay + 's">' + inner + '</g>';
+    return (level >= 2 ? shadow : '') + inner;
   }
 
   function resolveTheme(themeName, now) {
@@ -408,7 +408,7 @@
     L.weekdays.forEach(function (label, row) {
       if (label) grid += '<text x="' + (gx - 14) + '" y="' + f(gy0 + row * rowH + 17) + '" font-size="11" fill="' + t.muted + '" text-anchor="middle">' + (lang === 'en' ? label : '周' + label) + '</text>';
     });
-    var cells = '';
+    var colCells = [];
     days.forEach(function (day, idx) {
       var col = Math.floor(idx / 7), row = idx % 7;
       var x = gx + col * cw + cw / 2, gy = gy0 + row * rowH + 14;
@@ -417,10 +417,18 @@
         if (m !== lastMonth) { lastMonth = m; if (col - lastLabelCol >= 3) { lastLabelCol = col; grid += '<text x="' + f(gx + col * cw) + '" y="' + (gy0 - 8) + '" font-size="11" fill="' + t.muted + '" ' + '>' + months[m] + '</text>'; } }
       }
       var isToday = options.today ? day.date === options.today : idx === days.length - 1;
-      cells += '<g><title>' + esc(day.date) + (isToday ? ' (today)' : '') + ' · ' + (day.count || 0) + ' contributions</title>' +
-        (isToday ? '<circle cx="' + f(x) + '" cy="' + f(gy - 6) + '" r="10.5" fill="none" stroke="' + t.sun + '" stroke-width="1.8" stroke-dasharray="3 3" opacity=".95"/>' : '') +
+      if (!colCells[col]) colCells[col] = '';
+      colCells[col] += '<g>' + ((day.count || 0) > 0 || isToday
+          ? '<title>' + esc(day.date) + (isToday ? L.today : '') + ' · ' + (day.count || 0) + '</title>' : '') +
+        (isToday ? '<circle cx="' + f(x) + '" cy="' + f(gy - 6) + '" r="11" fill="none" stroke="' + t.sun + '" stroke-width="2" stroke-dasharray="3 3" opacity=".95"/>' : '') +
         plant(x, gy, Math.min(day.level, 5), t, rnd, options.type || 'flower') + '</g>';
     });
+    /* One sway animation per week-column (53) instead of per plant (365):
+       a wind wave rolls across the garden, and the browser paints far less. */
+    var cells = colCells.map(function (colHtml, col) {
+      var cx = gx + col * cw + cw / 2;
+      return '<g class="sway" style="--o:' + f(cx) + 'px 308px;animation-delay:-' + f((col * 0.18) % 4.6 * 10) / 10 + 's">' + colHtml + '</g>';
+    }).join('');
 
     var sproutIcon = '<g transform="translate(30,26)"><path d="M8 22 V10" stroke="' + t.stem + '" stroke-width="2.6" stroke-linecap="round"/>' +
       '<path d="M8 12 Q0 12 -1 4 Q7 4 8 12Z" fill="' + t.leaf + '"/>' +

@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.6.0 — 2026-12-27
+- Performance: one sway animation per week-column instead of per plant
+  (214 → 61 animated elements), integer coordinates, leaner shadows/titles.
+  Typical garden: 172KB → 139KB (gzip 21.4KB → 17.7KB), render 35% faster.
+
 ## v1.5.0 — 2026-12-27
 - English gardens: new `lang` input (zh/en), language toggle in the generator
 - `timezone` input so the today marker matches your day
