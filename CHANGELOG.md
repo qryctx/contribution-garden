@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.4.0 — 2026-12-27
+- Garden types: flower, vegetable (with scarecrow), orchard, forest,
+  aquarium (swimming fish) and space — combinable with every theme
+- New `garden-type` action input; type picker in the web generator
+
 ## v1.3.0 — 2026-12-27
 - A more varied garden: roses, open tulips, lotus, bellflowers, mushrooms,
   ferns, grass tufts, pine and blossom trees join the original species

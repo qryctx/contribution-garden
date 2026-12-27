@@ -79,6 +79,25 @@ Your primary programming language tints the accent flowers — a JavaScript
 dev gets yellow blooms, a Rust dev gets orange ones. A 7+ day streak earns
 a sunshine badge, and today is circled so you can spot it at a glance.
 
+## Garden types 🧺
+
+Not everyone wants flowers. Pick a whole different world with `garden-type`:
+
+| Type | What grows |
+|---|---|
+| `flower` 🌷 | daisies, roses, sunflowers, lotus, lavender |
+| `vegetable` 🥕 | tomatoes, pumpkins, carrots, corn, eggplants — plus a scarecrow |
+| `orchard` 🍎 | apple, pear, peach, lemon and cherry trees, grapes, strawberries |
+| `forest` 🌲 | pines, birches, oaks, mushrooms and ferns |
+| `aquarium` 🐠 | coral, anemones, starfish, shells — fish swim by |
+| `space` 🚀 | ringed planets, rockets, comets, moons and UFOs |
+
+![vegetable](docs/demo-type-vegetable.svg)
+![aquarium](docs/demo-type-aquarium.svg)
+
+Types combine with any theme: a night aquarium, a sakura orchard, a candy
+vegetable patch — 6 types × 10 themes = 60 gardens, before community themes.
+
 ## Community themes 🎨
 
 Beyond the five seasonal themes, the community grows new styles:

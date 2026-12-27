@@ -64,3 +64,10 @@ test('community themes render and theme files are valid', async () => {
     assert.ok(G.THEMES[id], id);
   }
 });
+
+test('all garden types render', () => {
+  for (const type of ['flower', 'vegetable', 'orchard', 'forest', 'aquarium', 'space']) {
+    const svg = G.renderGardenSVG(G.demoDays('octocat'), 'octocat', 'spring', 's', { type });
+    assert.ok(svg.startsWith('<svg') && svg.length > 5000, type);
+  }
+});

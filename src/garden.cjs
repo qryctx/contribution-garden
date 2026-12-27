@@ -68,7 +68,7 @@
       ' q' + f(-flip * 4.5 * s) + ' ' + f(0.5 * s) + ' ' + f(-flip * 6.5 * s) + ' ' + f(4.5 * s) + 'Z" fill="' + t.leaf + '"/>';
   }
 
-  function plant(x, gy, level, t, rnd) {
+  function plant(x, gy, level, t, rnd, type) {
     var s = 0.85 + rnd() * 0.4;                 // size variation
     var delay = (rnd() * 4).toFixed(2);
     var shadow = '<ellipse cx="' + f(x) + '" cy="' + f(gy + 1.5) + '" rx="' + f(4.5 * s) + '" ry="1.4" fill="rgba(60,70,40,.18)"/>';
@@ -86,6 +86,65 @@
       '" stroke="' + t.stem + '" stroke-width="' + f(1.7 * s) + '" fill="none" stroke-linecap="round"/>';
     if (level >= 2) inner += leaf(x, gy - stemH * 0.45, s, -1, t) + leaf(x, gy - stemH * 0.62, s * 0.9, 1, t);
     var c = t.flower[Math.floor(rnd() * t.flower.length)];
+
+    if (type && type !== 'flower' && level >= 3) {
+      var sp = Math.floor(rnd() * 6);
+      if (type === 'vegetable') {
+        if (sp === 0) inner += '<circle cx="' + f(x - 3 * s) + '" cy="' + f(topY) + '" r="' + f(3.6 * s) + '" fill="#e63946"/><circle cx="' + f(x + 3.2 * s) + '" cy="' + f(topY - 2.6 * s) + '" r="' + f(3 * s) + '" fill="#d62839"/><path d="M' + f(x - 3 * s) + ' ' + f(topY - 3.6 * s) + ' l1.6 -2 l1.6 2 M' + f(x + 3.2 * s) + ' ' + f(topY - 5.6 * s) + ' l1.4 -1.8 l1.4 1.8" stroke="' + t.leafDark + '" stroke-width="1.4" fill="none"/>';
+        else if (sp === 1) inner += '<ellipse cx="' + f(x) + '" cy="' + f(gy - 4.6 * s) + '" rx="' + f(6.4 * s) + '" ry="' + f(4.8 * s) + '" fill="#f4842c"/><path d="M' + f(x - 3 * s) + ' ' + f(gy - 8.6 * s) + ' q' + f(-1.6 * s) + ' ' + f(4 * s) + ' 0 ' + f(8 * s) + ' M' + f(x + 3 * s) + ' ' + f(gy - 8.6 * s) + ' q' + f(1.6 * s) + ' ' + f(4 * s) + ' 0 ' + f(8 * s) + '" stroke="#d96f1e" stroke-width="1.3" fill="none"/><rect x="' + f(x - 1.1 * s) + '" y="' + f(gy - 11.4 * s) + '" width="' + f(2.2 * s) + '" height="' + f(3 * s) + '" rx="1" fill="' + t.leafDark + '"/>';
+        else if (sp === 2) inner += '<path d="M' + f(x - 3 * s) + ' ' + f(gy - 6 * s) + ' L' + f(x + 3 * s) + ' ' + f(gy - 6 * s) + ' L' + f(x) + ' ' + f(gy + 1 * s) + 'Z" fill="#f4842c"/><path d="M' + f(x) + ' ' + f(gy - 6 * s) + ' q' + f(-4 * s) + ' ' + f(-5 * s) + ' ' + f(-5.4 * s) + ' ' + f(-8 * s) + ' M' + f(x) + ' ' + f(gy - 6 * s) + ' q0 ' + f(-6 * s) + ' ' + f(0.6 * s) + ' ' + f(-9.4 * s) + ' M' + f(x) + ' ' + f(gy - 6 * s) + ' q' + f(4 * s) + ' ' + f(-5 * s) + ' ' + f(5.4 * s) + ' ' + f(-8 * s) + '" stroke="' + t.leaf + '" stroke-width="1.6" fill="none" stroke-linecap="round"/>';
+        else if (sp === 3) inner += '<ellipse cx="' + f(x) + '" cy="' + f(topY - 2 * s) + '" rx="' + f(3.4 * s) + '" ry="' + f(6.4 * s) + '" fill="#ffd166"/><path d="M' + f(x - 3.4 * s) + ' ' + f(topY + 3 * s) + ' q' + f(-3.4 * s) + ' ' + f(-6 * s) + ' ' + f(-2 * s) + ' ' + f(-10 * s) + ' q' + f(3.6 * s) + ' ' + f(3 * s) + ' ' + f(4.6 * s) + ' ' + f(8 * s) + ' M' + f(x + 3.4 * s) + ' ' + f(topY + 3 * s) + ' q' + f(3.4 * s) + ' ' + f(-6 * s) + ' ' + f(2 * s) + ' ' + f(-10 * s) + ' q' + f(-3.6 * s) + ' ' + f(3 * s) + ' ' + f(-4.6 * s) + ' ' + f(8 * s) + '" fill="' + t.leaf + '"/>';
+        else if (sp === 4) inner += '<path d="M' + f(x) + ' ' + f(topY - 4 * s) + ' q' + f(5 * s) + ' ' + f(1 * s) + ' ' + f(4.4 * s) + ' ' + f(6.4 * s) + ' q' + f(-0.6 * s) + ' ' + f(4.6 * s) + ' ' + f(-4.4 * s) + ' ' + f(4.6 * s) + ' q' + f(-3.8 * s) + ' 0 ' + f(-4.4 * s) + ' ' + f(-4.6 * s) + ' q' + f(-0.6 * s) + ' ' + f(-5.4 * s) + ' ' + f(4.4 * s) + ' ' + f(-6.4 * s) + 'Z" fill="#6d3b8a"/><path d="M' + f(x - 3.4 * s) + ' ' + f(topY - 4.4 * s) + ' q' + f(3.4 * s) + ' ' + f(-2.6 * s) + ' ' + f(6.8 * s) + ' 0 q' + f(-3.4 * s) + ' ' + f(2.2 * s) + ' ' + f(-6.8 * s) + ' 0Z" fill="' + t.leafDark + '"/>';
+        else inner += '<circle cx="' + f(x) + '" cy="' + f(gy - 4.4 * s) + '" r="' + f(5 * s) + '" fill="#7fb069"/><path d="M' + f(x - 5 * s) + ' ' + f(gy - 5.4 * s) + ' q' + f(5 * s) + ' ' + f(-2.4 * s) + ' ' + f(10 * s) + ' 0 M' + f(x - 4.4 * s) + ' ' + f(gy - 2.4 * s) + ' q' + f(4.4 * s) + ' ' + f(-2 * s) + ' ' + f(8.8 * s) + ' 0" stroke="#588157" stroke-width="1.4" fill="none"/>';
+      } else if (type === 'orchard') {
+        var fruit = ['#e63946', '#a7c957', '#ffb4a2', '#6d3b8a', '#ffd166', '#bc4749'][sp];
+        if (level >= 5 || sp < 4) {
+          inner = '<rect x="' + f(x - 1.6 * s) + '" y="' + f(gy - 8 * s) + '" width="' + f(3.2 * s) + '" height="' + f(8 * s) + '" rx="1.4" fill="#8a5a33"/>' +
+            '<circle cx="' + f(x) + '" cy="' + f(gy - 15 * s) + '" r="' + f(8 * s) + '" fill="' + t.leafDark + '"/>' +
+            '<circle cx="' + f(x - 6 * s) + '" cy="' + f(gy - 10 * s) + '" r="' + f(5.4 * s) + '" fill="' + t.leaf + '"/>' +
+            '<circle cx="' + f(x + 6 * s) + '" cy="' + f(gy - 10 * s) + '" r="' + f(5.4 * s) + '" fill="' + t.leaf + '"/>';
+          var spots = [[-4, -16], [3.4, -18], [0.4, -12], [-6.4, -10], [6.4, -11], [1.8, -15]];
+          for (var fi = 0; fi < (level >= 5 ? 6 : 4); fi++)
+            inner += '<circle cx="' + f(x + spots[fi][0] * s) + '" cy="' + f(gy + spots[fi][1] * s) + '" r="' + f(1.9 * s) + '" fill="' + fruit + '"/>';
+        } else if (sp === 4) { // grape cluster
+          for (var gi = 0; gi < 7; gi++)
+            inner += '<circle cx="' + f(x + (gi % 3 - 1) * 3 * s + (gi > 4 ? 1.4 * s : 0)) + '" cy="' + f(topY - 2 * s + Math.floor(gi / 3) * 3.2 * s) + '" r="' + f(2 * s) + '" fill="#6d3b8a"/>';
+          inner += '<path d="M' + f(x) + ' ' + f(topY - 6 * s) + ' q' + f(4 * s) + ' ' + f(-3 * s) + ' ' + f(6.4 * s) + ' ' + f(-1 * s) + ' q' + f(-3 * s) + ' ' + f(3 * s) + ' ' + f(-6.4 * s) + ' ' + f(1 * s) + 'Z" fill="' + t.leaf + '"/>';
+        } else { // strawberry patch
+          inner += '<circle cx="' + f(x - 3.4 * s) + '" cy="' + f(gy - 4 * s) + '" r="' + f(3.6 * s) + '" fill="' + t.leaf + '"/><circle cx="' + f(x + 3.4 * s) + '" cy="' + f(gy - 4 * s) + '" r="' + f(3.6 * s) + '" fill="' + t.leafDark + '"/>' +
+            '<path d="M' + f(x - 4.6 * s) + ' ' + f(gy - 6 * s) + ' q' + f(2.2 * s) + ' ' + f(-1.6 * s) + ' ' + f(4.4 * s) + ' 0 q' + f(-0.4 * s) + ' ' + f(3.6 * s) + ' ' + f(-2.2 * s) + ' ' + f(4.8 * s) + ' q' + f(-1.8 * s) + ' ' + f(-1.2 * s) + ' ' + f(-2.2 * s) + ' ' + f(-4.8 * s) + 'Z" fill="#e63946"/>' +
+            '<path d="M' + f(x + 1.4 * s) + ' ' + f(gy - 7 * s) + ' q' + f(2.2 * s) + ' ' + f(-1.6 * s) + ' ' + f(4.4 * s) + ' 0 q' + f(-0.4 * s) + ' ' + f(3.6 * s) + ' ' + f(-2.2 * s) + ' ' + f(4.8 * s) + ' q' + f(-1.8 * s) + ' ' + f(-1.2 * s) + ' ' + f(-2.2 * s) + ' ' + f(-4.8 * s) + 'Z" fill="#d62839"/>';
+        }
+      } else if (type === 'forest') {
+        if (sp < 2) inner = '<rect x="' + f(x - 1.4 * s) + '" y="' + f(gy - 5 * s) + '" width="' + f(2.8 * s) + '" height="' + f(5 * s) + '" rx="1.2" fill="#6b4423"/>' +
+          '<path d="M' + f(x) + ' ' + f(gy - (level >= 5 ? 26 : 20) * s) + ' L' + f(x + 5 * s) + ' ' + f(gy - 13 * s) + ' L' + f(x + 2.6 * s) + ' ' + f(gy - 13 * s) + ' L' + f(x + 7 * s) + ' ' + f(gy - 5 * s) + ' L' + f(x - 7 * s) + ' ' + f(gy - 5 * s) + ' L' + f(x - 2.6 * s) + ' ' + f(gy - 13 * s) + ' L' + f(x - 5 * s) + ' ' + f(gy - 13 * s) + 'Z" fill="' + t.leafDark + '"/>';
+        else if (sp === 2) inner = '<rect x="' + f(x - 1.3 * s) + '" y="' + f(gy - 13 * s) + '" width="' + f(2.6 * s) + '" height="' + f(13 * s) + '" rx="1.2" fill="#f1faee"/><path d="M' + f(x - 1.3 * s) + ' ' + f(gy - 9 * s) + ' h' + f(2.6 * s) + ' M' + f(x - 1.3 * s) + ' ' + f(gy - 5 * s) + ' h' + f(2.6 * s) + '" stroke="#457b9d" stroke-width="1.2"/>' +
+          '<circle cx="' + f(x) + '" cy="' + f(gy - 16 * s) + '" r="' + f(6.4 * s) + '" fill="' + t.leaf + '"/><circle cx="' + f(x - 4.6 * s) + '" cy="' + f(gy - 12.4 * s) + '" r="' + f(4.2 * s) + '" fill="' + t.leafDark + '"/>';
+        else if (sp === 3) inner = '<rect x="' + f(x - 1.7 * s) + '" y="' + f(gy - 6 * s) + '" width="' + f(3.4 * s) + '" height="' + f(6 * s) + '" rx="1.6" fill="#fff7e8"/>' +
+          '<path d="M' + f(x - 6 * s) + ' ' + f(gy - 5.4 * s) + ' a' + f(6 * s) + ' ' + f(5 * s) + ' 0 0 1 ' + f(12 * s) + ' 0Z" fill="#bc4749"/>' +
+          '<circle cx="' + f(x - 2.6 * s) + '" cy="' + f(gy - 8 * s) + '" r="' + f(1.2 * s) + '" fill="#fff"/><circle cx="' + f(x + 2.4 * s) + '" cy="' + f(gy - 9.4 * s) + '" r="' + f(1 * s) + '" fill="#fff"/>';
+        else if (sp === 4) inner += '<path d="M' + f(x) + ' ' + f(gy) + ' q' + f(-5 * s) + ' ' + f(-6 * s) + ' ' + f(-6 * s) + ' ' + f(-11 * s) + ' M' + f(x) + ' ' + f(gy) + ' q0 ' + f(-9 * s) + ' ' + f(1 * s) + ' ' + f(-13 * s) + ' M' + f(x) + ' ' + f(gy) + ' q' + f(5 * s) + ' ' + f(-6 * s) + ' ' + f(6 * s) + ' ' + f(-11 * s) + '" stroke="' + t.leaf + '" stroke-width="' + f(1.7 * s) + '" fill="none" stroke-linecap="round"/>';
+        else inner = '<rect x="' + f(x - 1.8 * s) + '" y="' + f(gy - 9 * s) + '" width="' + f(3.6 * s) + '" height="' + f(9 * s) + '" rx="1.6" fill="#8a5a33"/>' +
+          '<circle cx="' + f(x) + '" cy="' + f(gy - 16 * s) + '" r="' + f(8.4 * s) + '" fill="' + t.leafDark + '"/><circle cx="' + f(x - 6 * s) + '" cy="' + f(gy - 11 * s) + '" r="' + f(5.6 * s) + '" fill="' + t.leaf + '"/><circle cx="' + f(x + 6 * s) + '" cy="' + f(gy - 11 * s) + '" r="' + f(5.6 * s) + '" fill="' + t.leaf + '"/>';
+      } else if (type === 'aquarium') {
+        if (sp === 0) inner = '<path d="M' + f(x) + ' ' + f(gy) + ' q' + f(-4 * s) + ' ' + f(-6 * s) + ' ' + f(-1 * s) + ' ' + f(-11 * s) + ' M' + f(x) + ' ' + f(gy) + ' q' + f(4 * s) + ' ' + f(-7 * s) + ' ' + f(1.6 * s) + ' ' + f(-13 * s) + ' M' + f(x) + ' ' + f(gy) + ' q0 ' + f(-8 * s) + ' ' + f(-0.6 * s) + ' ' + f(-14 * s) + '" stroke="#2a9d8f" stroke-width="' + f(2.2 * s) + '" fill="none" stroke-linecap="round"/>';
+        else if (sp === 1) inner = '<path d="M' + f(x) + ' ' + f(gy) + ' v' + f(-8 * s) + ' M' + f(x) + ' ' + f(gy - 5 * s) + ' q' + f(-5 * s) + ' ' + f(-2 * s) + ' ' + f(-5.4 * s) + ' ' + f(-7 * s) + ' M' + f(x) + ' ' + f(gy - 6.4 * s) + ' q' + f(5 * s) + ' ' + f(-2 * s) + ' ' + f(5.4 * s) + ' ' + f(-7 * s) + '" stroke="#ff9770" stroke-width="' + f(2.6 * s) + '" fill="none" stroke-linecap="round"/><circle cx="' + f(x) + '" cy="' + f(gy - 9 * s) + '" r="' + f(2 * s) + '" fill="#ff9770"/><circle cx="' + f(x - 5.4 * s) + '" cy="' + f(gy - 12.4 * s) + '" r="' + f(1.8 * s) + '" fill="#ff9770"/><circle cx="' + f(x + 5.4 * s) + '" cy="' + f(gy - 13.8 * s) + '" r="' + f(1.8 * s) + '" fill="#ff9770"/>';
+        else if (sp === 2) { inner = ''; for (var ai = 0; ai < 7; ai++) { var aa = Math.PI + ai * Math.PI / 6;
+          inner += '<path d="M' + f(x) + ' ' + f(gy - 2 * s) + ' q' + f(Math.cos(aa) * 4 * s) + ' ' + f(Math.sin(aa) * 5 * s) + ' ' + f(Math.cos(aa) * 6.4 * s) + ' ' + f(Math.sin(aa) * 8 * s) + '" stroke="#ef476f" stroke-width="' + f(1.9 * s) + '" fill="none" stroke-linecap="round"/>'; }
+          inner += '<ellipse cx="' + f(x) + '" cy="' + f(gy - 2 * s) + '" rx="' + f(4.4 * s) + '" ry="' + f(2.6 * s) + '" fill="#c9184a"/>'; }
+        else if (sp === 3) inner = '<path d="M' + f(x) + ' ' + f(gy - 8.6 * s) + ' l' + f(2.2 * s) + ' ' + f(4.4 * s) + ' l' + f(4.8 * s) + ' ' + f(0.6 * s) + ' l' + f(-3.4 * s) + ' ' + f(3.4 * s) + ' l' + f(0.8 * s) + ' ' + f(4.8 * s) + ' l' + f(-4.4 * s) + ' ' + f(-2.4 * s) + ' l' + f(-4.4 * s) + ' ' + f(2.4 * s) + ' l' + f(0.8 * s) + ' ' + f(-4.8 * s) + ' l' + f(-3.4 * s) + ' ' + f(-3.4 * s) + ' l' + f(4.8 * s) + ' ' + f(-0.6 * s) + 'Z" fill="#ffb703"/>';
+        else if (sp === 4) inner = '<path d="M' + f(x - 5.4 * s) + ' ' + f(gy) + ' a' + f(5.4 * s) + ' ' + f(5.4 * s) + ' 0 0 1 ' + f(10.8 * s) + ' 0Z" fill="#ffd6e0"/><path d="M' + f(x) + ' ' + f(gy - 5.4 * s) + ' v' + f(5.4 * s) + ' M' + f(x - 3.4 * s) + ' ' + f(gy - 4.4 * s) + ' q' + f(1 * s) + ' ' + f(2.4 * s) + ' ' + f(1.6 * s) + ' ' + f(4.4 * s) + ' M' + f(x + 3.4 * s) + ' ' + f(gy - 4.4 * s) + ' q' + f(-1 * s) + ' ' + f(2.4 * s) + ' ' + f(-1.6 * s) + ' ' + f(4.4 * s) + '" stroke="#ff8fab" stroke-width="1.3" fill="none"/>';
+        else inner = '<ellipse cx="' + f(x) + '" cy="' + f(gy - 3.4 * s) + '" rx="' + f(6 * s) + '" ry="' + f(3.8 * s) + '" fill="#a8dadc"/><ellipse cx="' + f(x - 2 * s) + '" cy="' + f(gy - 6 * s) + '" rx="' + f(3.6 * s) + '" ry="' + f(2.4 * s) + '" fill="#7fc8bc"/>';
+      } else if (type === 'space') {
+        if (sp === 0) inner += '<circle cx="' + f(x) + '" cy="' + f(topY - 3 * s) + '" r="' + f(4.6 * s) + '" fill="' + c + '"/><ellipse cx="' + f(x) + '" cy="' + f(topY - 3 * s) + '" rx="' + f(8.4 * s) + '" ry="' + f(2.4 * s) + '" fill="none" stroke="' + t.center + '" stroke-width="' + f(1.6 * s) + '" transform="rotate(-16 ' + f(x) + ' ' + f(topY - 3 * s) + ')"/>';
+        else if (sp === 1) inner += '<path d="M' + f(x) + ' ' + f(topY - 11 * s) + ' q' + f(3.6 * s) + ' ' + f(4 * s) + ' ' + f(3.2 * s) + ' ' + f(9 * s) + ' l' + f(-6.4 * s) + ' 0 q' + f(-0.4 * s) + ' ' + f(-5 * s) + ' ' + f(3.2 * s) + ' ' + f(-9 * s) + 'Z" fill="#e8ecf4"/><circle cx="' + f(x) + '" cy="' + f(topY - 5.4 * s) + '" r="' + f(1.9 * s) + '" fill="#118ab2"/><path d="M' + f(x - 3.2 * s) + ' ' + f(topY - 2 * s) + ' q' + f(-3.4 * s) + ' ' + f(1 * s) + ' ' + f(-3.4 * s) + ' ' + f(4.4 * s) + ' l' + f(3.4 * s) + ' ' + f(-1 * s) + ' M' + f(x + 3.2 * s) + ' ' + f(topY - 2 * s) + ' q' + f(3.4 * s) + ' ' + f(1 * s) + ' ' + f(3.4 * s) + ' ' + f(4.4 * s) + ' l' + f(-3.4 * s) + ' ' + f(-1 * s) + '" fill="#e63946"/><path d="M' + f(x - 1.8 * s) + ' ' + f(topY + 1.4 * s) + ' q' + f(1.8 * s) + ' ' + f(4.4 * s) + ' ' + f(3.6 * s) + ' 0 q' + f(-1.8 * s) + ' ' + f(2.4 * s) + ' ' + f(-3.6 * s) + ' 0Z" fill="#ffb703"/>';
+        else if (sp === 2) inner += '<path d="M' + f(x) + ' ' + f(topY - 10 * s) + ' q' + f(1.4 * s) + ' ' + f(5.4 * s) + ' ' + f(7 * s) + ' ' + f(7 * s) + ' q' + f(-5.6 * s) + ' ' + f(1.6 * s) + ' ' + f(-7 * s) + ' ' + f(7 * s) + ' q' + f(-1.4 * s) + ' ' + f(-5.4 * s) + ' ' + f(-7 * s) + ' ' + f(-7 * s) + ' q' + f(5.6 * s) + ' ' + f(-1.6 * s) + ' ' + f(7 * s) + ' ' + f(-7 * s) + 'Z" fill="' + t.center + '"/>';
+        else if (sp === 3) inner += '<circle cx="' + f(x + 2 * s) + '" cy="' + f(topY - 4 * s) + '" r="' + f(3.4 * s) + '" fill="#f4f1de"/><path d="M' + f(x - 1 * s) + ' ' + f(topY - 2 * s) + ' q' + f(-7 * s) + ' ' + f(2 * s) + ' ' + f(-10 * s) + ' ' + f(7 * s) + ' q' + f(5 * s) + ' ' + f(-3.4 * s) + ' ' + f(8.4 * s) + ' ' + f(-3.6 * s) + 'Z" fill="' + c + '" opacity=".8"/>';
+        else if (sp === 4) inner += '<path d="M' + f(x + 3.4 * s) + ' ' + f(topY - 8 * s) + ' a' + f(5.4 * s) + ' ' + f(5.4 * s) + ' 0 1 0 ' + f(3.4 * s) + ' ' + f(9.4 * s) + ' a' + f(6.8 * s) + ' ' + f(6.8 * s) + ' 0 1 1 ' + f(-3.4 * s) + ' ' + f(-9.4 * s) + 'Z" fill="' + t.center + '"/>';
+        else inner += '<ellipse cx="' + f(x) + '" cy="' + f(topY - 3 * s) + '" rx="' + f(7 * s) + '" ry="' + f(3 * s) + '" fill="#a8dadc"/><path d="M' + f(x - 4 * s) + ' ' + f(topY - 4.4 * s) + ' a' + f(4.4 * s) + ' ' + f(3.4 * s) + ' 0 0 1 ' + f(8 * s) + ' 0Z" fill="#e8f6f3"/><circle cx="' + f(x - 3 * s) + '" cy="' + f(topY - 2.6 * s) + '" r="' + f(1.1 * s) + '" fill="#ffd166"/><circle cx="' + f(x) + '" cy="' + f(topY - 1.8 * s) + '" r="' + f(1.1 * s) + '" fill="#ffd166"/><circle cx="' + f(x + 3 * s) + '" cy="' + f(topY - 2.6 * s) + '" r="' + f(1.1 * s) + '" fill="#ffd166"/><path d="M' + f(x - 2.4 * s) + ' ' + f(topY) + ' l' + f(4.8 * s) + ' 0 l' + f(-2.4 * s) + ' ' + f(5 * s) + 'Z" fill="#ffd166" opacity=".55"/>';
+      }
+      return shadow + '<g class="sway" style="transform-origin:' + f(x) + 'px ' + f(gy) + 'px;animation-delay:-' + delay + 's">' + inner + '</g>';
+    }
     if (level === 1) {
       inner += '<path d="M' + f(x) + ' ' + f(topY + 2) + ' q' + f(-4 * s) + ' ' + f(-1 * s) + ' ' + f(-4.6 * s) + ' ' + f(-4.6 * s) +
         ' q' + f(3.6 * s) + ' ' + f(0.4 * s) + ' ' + f(4.6 * s) + ' ' + f(3 * s) +
@@ -257,7 +316,7 @@
 
     /* creatures, theme extras, fence and the garden cat */
     var extras = '', r3 = seededRand(username + '|creatures');
-    if (themeName !== 'night' && themeName !== 'winter') {
+    if (themeName !== 'night' && themeName !== 'winter' && options.type !== 'aquarium' && options.type !== 'space') {
       for (i = 0; i < 3; i++) {
         var bx = 120 + r3() * (W - 260), by = 130 + r3() * 90;
         var bc = t.flower[Math.floor(r3() * t.flower.length)];
@@ -287,6 +346,24 @@
         '<circle cx="' + f(lx) + '" cy="252" r="13" fill="' + t.flower[i % t.flower.length] + '"/>' +
         '<path d="M' + f(lx) + ' ' + '252 m-7 0 a7 7 0 1 1 7 7 a4.4 4.4 0 1 0 -4.4 -4.4" stroke="#ffffff" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
     }
+    if (options.type === 'aquarium') {
+      for (i = 0; i < 5; i++) {
+        var fx2 = 90 + r3() * (W - 200), fy2 = 120 + r3() * 130, fc = t.flower[Math.floor(r3() * t.flower.length)];
+        extras += '<g class="flutter" style="animation-delay:-' + f(r3() * 5) + 's"><ellipse cx="' + f(fx2) + '" cy="' + f(fy2) + '" rx="9" ry="5" fill="' + fc + '"/>' +
+          '<path d="M' + f(fx2 - 8) + ' ' + f(fy2) + ' l-7 -5 v10Z" fill="' + fc + '"/>' +
+          '<circle cx="' + f(fx2 + 4.6) + '" cy="' + f(fy2 - 1.2) + '" r="1.3" fill="#22303c"/></g>';
+      }
+      for (i = 0; i < 26; i++)
+        extras += '<circle cx="' + f(50 + r3() * (W - 100)) + '" cy="' + f(105 + r3() * 190) + '" r="' + f(1.6 + r3() * 2.6) + '" fill="none" stroke="#ffffff" stroke-width="1.2" opacity=".65"/>';
+    }
+    if (options.type === 'space')
+      for (i = 0; i < 40; i++)
+        extras += '<circle cx="' + f(36 + r3() * (W - 72)) + '" cy="' + f(96 + r3() * 200) + '" r="' + f(1 + r3() * 1.6) + '" fill="#ffffff" opacity="' + f(0.35 + r3() * 0.6) + '"/>';
+    if (options.type === 'vegetable')
+      extras += '<g><rect x="58" y="238" width="4" height="62" rx="2" fill="#8a5a33"/><rect x="38" y="254" width="44" height="4.4" rx="2.2" fill="#8a5a33"/>' +
+        '<circle cx="60" cy="228" r="10" fill="#f2cc8f"/><path d="M44 222 a16 9 0 0 1 32 0Z" fill="#e9c46a"/><rect x="40" y="220" width="40" height="4" rx="2" fill="#e9c46a"/>' +
+        '<path d="M48 258 l12 20 l12 -20 l-4 26 h-16Z" fill="#457b9d"/><circle cx="56.4" cy="227" r="1.4" fill="#432818"/><circle cx="63.6" cy="227" r="1.4" fill="#432818"/>' +
+        '<path d="M56 232 q4 3 8 0" stroke="#432818" stroke-width="1.4" fill="none" stroke-linecap="round"/></g>';
     // picket fence along the bottom of the plot
     var fence = '<g fill="' + (themeName === 'night' ? '#46587a' : '#ffffff') + '" opacity=".9">';
     for (var fx = 40; fx < W - 44; fx += 26)
@@ -325,7 +402,7 @@
       var isToday = idx === days.length - 1;
       cells += '<g><title>' + esc(day.date) + (isToday ? ' (today)' : '') + ' · ' + (day.count || 0) + ' contributions</title>' +
         (isToday ? '<circle cx="' + f(x) + '" cy="' + f(gy - 6) + '" r="10.5" fill="none" stroke="' + t.sun + '" stroke-width="1.8" stroke-dasharray="3 3" opacity=".95"/>' : '') +
-        plant(x, gy, Math.min(day.level, 5), t, rnd) + '</g>';
+        plant(x, gy, Math.min(day.level, 5), t, rnd, options.type || 'flower') + '</g>';
     });
 
     var sproutIcon = '<g transform="translate(30,26)"><path d="M8 22 V10" stroke="' + t.stem + '" stroke-width="2.6" stroke-linecap="round"/>' +
@@ -347,7 +424,7 @@
       '</style>' +
       '<rect width="' + W + '" height="' + H + '" rx="24" fill="url(#sky)"/>' + deco + hills +
       sproutIcon +
-      '<text x="60" y="48" font-size="25" font-weight="700" fill="' + t.ink + '" ' + font + '>' + esc(username) + ' 的贡献花园</text>' +
+      '<text x="60" y="48" font-size="25" font-weight="700" fill="' + t.ink + '" ' + font + '>' + esc(username) + ' 的' + ({vegetable:'贡献菜园',orchard:'贡献果园',forest:'贡献森林',aquarium:'贡献水族馆',space:'太空花园'}[options.type] || '贡献花园') + '</text>' +
       '<text x="60" y="74" font-size="13.5" fill="' + t.muted + '" ' + font + '>过去一年 ' + total + ' 次贡献 · 活跃 ' + active + ' 天 · 开花 ' + flowers + ' 朵 · 当前连续 ' + streak + ' 天</text>' +
       '<rect x="28" y="92" width="' + (W - 56) + '" height="216" rx="18" fill="' + t.panel + '"/>' +
       grid + cells + extras + fence + cat +

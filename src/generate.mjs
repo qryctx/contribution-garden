@@ -72,6 +72,7 @@ for (const repo of json.data.user.repositories?.nodes ?? []) {
 }
 const topLang = [...langCounts.entries()].sort((a, b) => b[1].count - a[1].count)[0];
 const options = topLang ? { accent: topLang[1].color || undefined, language: topLang[0] } : {};
+options.type = process.env.INPUT_GARDEN_TYPE || 'flower';
 
 // Community themes live in themes/<id>.json (see docs/THEMES.md).
 const { THEMES } = require('./garden.cjs');

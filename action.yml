@@ -11,9 +11,13 @@ inputs:
     required: false
     default: ${{ github.repository_owner }}
   theme:
-    description: "Garden theme: auto (by season), spring, summer, autumn, winter or night"
+    description: "Garden theme: auto (by season), spring, summer, autumn, winter, night, or a community theme id"
     required: false
     default: spring
+  garden-type:
+    description: "Garden type: flower, vegetable, orchard, forest, aquarium or space"
+    required: false
+    default: flower
   output:
     description: Path of the SVG file to write
     required: false
@@ -31,6 +35,7 @@ runs:
       env:
         INPUT_USERNAME: ${{ inputs.username }}
         INPUT_THEME: ${{ inputs.theme }}
+        INPUT_GARDEN_TYPE: ${{ inputs.garden-type }}
         INPUT_OUTPUT: ${{ inputs.output }}
         INPUT_TOKEN: ${{ inputs.token }}
       run: node "${{ github.action_path }}/src/generate.mjs"
