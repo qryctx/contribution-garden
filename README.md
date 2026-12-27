@@ -134,6 +134,8 @@ stays on your theme forever.
 | Input | Default | Description |
 |---|---|---|
 | `username` | repository owner | Whose garden to grow |
+| `scale` | `quartile` | `quartile` (GitHub coloring) / `absolute` (fixed thresholds, comparable across people) |
+| `year` | last 12 months | e.g. `2025` — grow a specific year's garden |
 | `lang` | `zh` | `zh` / `en` — language inside the garden |
 | `timezone` | UTC | IANA timezone for the today marker, e.g. `Asia/Shanghai` |
 | `theme` | `spring` | `auto` (follows the season), a built-in theme, or any [community theme](docs/THEMES.md) id |

@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.11.0 — 2026-12-27
+- scale: absolute — fixed thresholds so gardens compare across people
+- year: 2025 — grow a specific year's garden
+- Visual snapshot test guards against accidental rendering changes
+
 ## v1.10.0 — 2026-12-27
 - Reliability: GraphQL request retried with backoff and timeout
 - Example workflow: concurrency guard, rebase-before-push, dark twin on

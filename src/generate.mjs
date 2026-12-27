@@ -16,13 +16,15 @@ const token = process.env.INPUT_TOKEN || process.env.GITHUB_TOKEN;
 if (!username) { console.error('Missing username input.'); process.exit(1); }
 if (!token) { console.error('Missing token. Pass `token: ${{ github.token }}` (the default) or a PAT.'); process.exit(1); }
 
+const year = process.env.INPUT_YEAR ? parseInt(process.env.INPUT_YEAR, 10) : null;
+const range = year ? `(from: "${year}-01-01T00:00:00Z", to: "${year}-12-31T23:59:59Z")` : '';
 const query = `
   query($login: String!) {
     user(login: $login) {
       repositories(first: 100, ownerAffiliations: OWNER, isFork: false, orderBy: { field: PUSHED_AT, direction: DESC }) {
         nodes { primaryLanguage { name color } }
       }
-      contributionsCollection {
+      contributionsCollection${range} {
         contributionCalendar {
           weeks {
             contributionDays { date contributionCount contributionLevel }
