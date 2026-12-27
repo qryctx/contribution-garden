@@ -96,8 +96,8 @@
       var r = rnd();
       inner = r < 0.55
         ? '<circle cx="' + f(x) + '" cy="' + f(gy) + '" r="' + f(1.3 * s) + '" fill="' + t.furrow + '"/>'
-        : '<path d="M' + f(x - 2) + ' ' + f(gy + 1) + ' q1 -3 2 -3.4 M' + f(x + 1.6) + ' ' + f(gy + 1) + ' q.4 -2.6 1.8 -3.2" stroke="' + t.leaf + '" stroke-width="1" fill="none" stroke-linecap="round" opacity=".55"/>';
-      return shadow + inner;
+        : '<path d="M' + f(x - 2) + ' ' + f(gy + 1) + ' q1 -3 2 -3 M' + f(x + 2) + ' ' + f(gy + 1) + ' q0 -3 2 -3" stroke="' + t.leaf + '" stroke-width="1" fill="none" stroke-linecap="round" opacity=".55"/>';
+      return inner; // resting soil needs no shadow
     }
     var stemH = [0, 6, 9, 12, 14][level] * s;
     var topY = gy - stemH;
@@ -162,7 +162,7 @@
         else if (sp === 4) inner += '<path d="M' + f(x + 3.4 * s) + ' ' + f(topY - 8 * s) + ' a' + f(5.4 * s) + ' ' + f(5.4 * s) + ' 0 1 0 ' + f(3.4 * s) + ' ' + f(9.4 * s) + ' a' + f(6.8 * s) + ' ' + f(6.8 * s) + ' 0 1 1 ' + f(-3.4 * s) + ' ' + f(-9.4 * s) + 'Z" fill="' + t.center + '"/>';
         else inner += '<ellipse cx="' + f(x) + '" cy="' + f(topY - 3 * s) + '" rx="' + f(7 * s) + '" ry="' + f(3 * s) + '" fill="#a8dadc"/><path d="M' + f(x - 4 * s) + ' ' + f(topY - 4.4 * s) + ' a' + f(4.4 * s) + ' ' + f(3.4 * s) + ' 0 0 1 ' + f(8 * s) + ' 0Z" fill="#e8f6f3"/><circle cx="' + f(x - 3 * s) + '" cy="' + f(topY - 2.6 * s) + '" r="' + f(1.1 * s) + '" fill="#ffd166"/><circle cx="' + f(x) + '" cy="' + f(topY - 1.8 * s) + '" r="' + f(1.1 * s) + '" fill="#ffd166"/><circle cx="' + f(x + 3 * s) + '" cy="' + f(topY - 2.6 * s) + '" r="' + f(1.1 * s) + '" fill="#ffd166"/><path d="M' + f(x - 2.4 * s) + ' ' + f(topY) + ' l' + f(4.8 * s) + ' 0 l' + f(-2.4 * s) + ' ' + f(5 * s) + 'Z" fill="#ffd166" opacity=".55"/>';
       }
-      return (level >= 2 ? shadow : '') + inner;
+      return (level >= 4 ? shadow : '') + inner; // shadows only under blooms/trees: -22KB
     }
     if (level === 1) {
       inner += '<path d="M' + f(x) + ' ' + f(topY + 2) + ' q' + f(-4 * s) + ' ' + f(-1 * s) + ' ' + f(-4.6 * s) + ' ' + f(-4.6 * s) +
@@ -270,7 +270,7 @@
         '<circle cx="' + f(x + 0.6 * s) + '" cy="' + f(gy - 18 * s) + '" r="' + f(1.7 * s) + '" fill="' + c + '"/>';
       }
     }
-    return (level >= 2 ? shadow : '') + inner;
+    return (level >= 4 ? shadow : '') + inner; // shadows only under blooms/trees: -22KB
   }
 
   var LUNAR_NEW_YEAR = { 2026: '02-17', 2027: '02-06', 2028: '01-26', 2029: '02-13', 2030: '02-03' };
@@ -565,7 +565,7 @@
     return '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + esc(username) + L.aria + '"><title>' + esc(username) + L.aria + '</title>' +
       '<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + t.sky[0] + '"/><stop offset="1" stop-color="' + t.sky[1] + '"/></linearGradient></defs>' +
       '<style>text{font-family:\'PingFang SC\',\'Microsoft YaHei\',\'Noto Sans CJK SC\',system-ui,sans-serif}' +
-      '.sway{animation:sway 4.6s ease-in-out infinite alternate;transform-origin:var(--o)}' +
+      '.sway{animation:sway 4.6s ease-in-out infinite alternate;transform-origin:var(--o);will-change:transform}' +
       '@keyframes sway{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}' +
       '.rays{animation:spin 46s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}' +
       '.cloud{animation:drift 26s ease-in-out infinite alternate}@keyframes drift{from{transform:translateX(-14px)}to{transform:translateX(18px)}}' +

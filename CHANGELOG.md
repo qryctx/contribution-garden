@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.9.0 — 2026-12-27
+- Performance deep-dive (docs/PERFORMANCE.md): shadows only under blooms,
+  will-change compositing for column sway. Typical garden 140KB → 121KB
+  (gzip 18.0KB → 16.6KB); empty garden 74KB → 47KB.
+
 ## v1.8.0 — 2026-12-27
 - The garden cat grows with your contributions, wears a scarf in winter,
   a flower after 30 blooms and a crown on a 30-day streak
