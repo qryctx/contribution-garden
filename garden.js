@@ -33,6 +33,25 @@
     candy: { sky: ['#fdf4ff', '#e0f2fe'], hill1: '#fbcfe8', hill2: '#f9a8d4', soil: '#fde68a', furrow: '#f5c86e',
       leaf: '#34d399', leafDark: '#059669', stem: '#10b981',
       flower: ['#ec4899', '#8b5cf6', '#06b6d4', '#f59e0b', '#ef4444'], center: '#ffffff', sun: '#fbbf24', ink: '#3b0764', muted: '#8b7aa8', panel: 'rgba(255,255,255,.55)' },
+    /* Holiday editions — theme:auto wears these around the festival */
+    christmas: { sky: ['#dceefb', '#eef7ee'], hill1: '#b7dcc0', hill2: '#8fc7a0', soil: '#eef4ea', furrow: '#d4e2cc',
+      leaf: '#2d6a4f', leafDark: '#1b4332', stem: '#2d6a4f',
+      flower: ['#d62839', '#ffd166', '#f8f9fa', '#e63946', '#ffb703'], center: '#fff3c4', sun: '#ffd166', ink: '#1b4332', muted: '#5f7a6a', panel: 'rgba(255,255,255,.55)' },
+    newyear: { sky: ['#1d3557', '#2a4a7f'], hill1: '#27436b', hill2: '#1e3657', soil: '#31496e', furrow: '#283d5e',
+      leaf: '#8ac926', leafDark: '#5c9415', stem: '#6ab04c',
+      flower: ['#ffd166', '#ff8fab', '#8ecae6', '#f4f1de', '#ffb703'], center: '#fff3c4', sun: '#f4f1de', ink: '#f4f1de', muted: '#b9c6e2', panel: 'rgba(255,255,255,.08)' },
+    halloween: { sky: ['#2b2140', '#453060'], hill1: '#3a2d52', hill2: '#2e2342', soil: '#4a3a5e', furrow: '#3d2f4e',
+      leaf: '#7fb069', leafDark: '#4c7a3a', stem: '#5c8a45',
+      flower: ['#f4842c', '#ffd166', '#c3a6f5', '#f8f9fa', '#ff9770'], center: '#ffe8b3', sun: '#f4f1de', ink: '#f4f1de', muted: '#c9b8e2', panel: 'rgba(255,255,255,.08)' },
+    valentine: { sky: ['#fff0f3', '#ffe0e8'], hill1: '#ffc2d1', hill2: '#ff9eb5', soil: '#f7e3d3', furrow: '#ecc9b0',
+      leaf: '#7fb069', leafDark: '#588157', stem: '#6a994e',
+      flower: ['#e63946', '#ff5d8f', '#ff8fab', '#c9184a', '#ffb3c7'], center: '#fff0f3', sun: '#ff8fab', ink: '#590d22', muted: '#a4133c', panel: 'rgba(255,255,255,.55)' },
+    lunar: { sky: ['#fff5e6', '#ffe8cc'], hill1: '#f6c177', hill2: '#eb9a5a', soil: '#f3dfC0', furrow: '#e3c491',
+      leaf: '#588157', leafDark: '#3a5a40', stem: '#4c7a3a',
+      flower: ['#d62839', '#ffd166', '#e76f51', '#f4a261', '#bc4749'], center: '#ffe8b3', sun: '#e76f51', ink: '#6a040f', muted: '#9d5a4a', panel: 'rgba(255,255,255,.5)' },
+    midautumn: { sky: ['#22304d', '#33456b'], hill1: '#2b3d5e', hill2: '#22324e', soil: '#36486a', furrow: '#2c3c5a',
+      leaf: '#8ac926', leafDark: '#5c9415', stem: '#6ab04c',
+      flower: ['#ffd166', '#f4f1de', '#ffb703', '#ffcf87', '#e9c46a'], center: '#fff3c4', sun: '#ffe8b3', ink: '#f4f1de', muted: '#b9c6e2', panel: 'rgba(255,255,255,.08)' },
     ink: { sky: ['#f7f3ea', '#efe9da'], hill1: '#d8d2c0', hill2: '#b8b09a', soil: '#e8e0cc', furrow: '#d3c8ab',
       leaf: '#4a5568', leafDark: '#2d3748', stem: '#3c4656',
       flower: ['#c0392b', '#2d3748', '#8a7d5c', '#5b7a8c', '#a63d40'], center: '#f7f3ea', sun: '#c0392b', ink: '#26221a', muted: '#7a7260', panel: 'rgba(255,255,255,.5)' }
@@ -254,8 +273,29 @@
     return (level >= 2 ? shadow : '') + inner;
   }
 
+  var LUNAR_NEW_YEAR = { 2026: '02-17', 2027: '02-06', 2028: '01-26', 2029: '02-13', 2030: '02-03' };
+  var MID_AUTUMN = { 2026: '09-25', 2027: '09-15', 2028: '10-03', 2029: '09-22', 2030: '09-12' };
+  function holidayTheme(now) {
+    var y = now.getFullYear(), md = ('0' + (now.getMonth() + 1)).slice(-2) + '-' + ('0' + now.getDate()).slice(-2);
+    function near(table, before, after) {
+      var d = table[y]; if (!d) return false;
+      var base = new Date(y, +d.slice(0, 2) - 1, +d.slice(3));
+      var diff = Math.round((now - base) / 86400000);
+      return diff >= -before && diff <= after;
+    }
+    if (near(LUNAR_NEW_YEAR, 3, 7)) return 'lunar';
+    if (near(MID_AUTUMN, 2, 2)) return 'midautumn';
+    if (md >= '12-20' && md <= '12-26') return 'christmas';
+    if (md >= '12-29' || md <= '01-02') return 'newyear';
+    if (md >= '10-25' && md <= '10-31') return 'halloween';
+    if (md >= '02-10' && md <= '02-14') return 'valentine';
+    return null;
+  }
+
   function resolveTheme(themeName, now) {
     if (themeName !== 'auto') return THEMES[themeName] ? themeName : 'spring';
+    var holiday = holidayTheme(now || new Date());
+    if (holiday) return holiday;
     var m = (now || new Date()).getMonth() + 1;
     if (m >= 3 && m <= 5) return 'spring';
     if (m >= 6 && m <= 8) return 'summer';
@@ -334,7 +374,7 @@
 
     /* creatures, theme extras, fence and the garden cat */
     var extras = '', r3 = seededRand(username + '|creatures');
-    if (themeName !== 'night' && themeName !== 'winter' && options.type !== 'aquarium' && options.type !== 'space') {
+    if (['night','winter','newyear','halloween','midautumn'].indexOf(themeName) < 0 && options.type !== 'aquarium' && options.type !== 'space') {
       for (i = 0; i < 3; i++) {
         var bx = 120 + r3() * (W - 260), by = 130 + r3() * 90;
         var bc = t.flower[Math.floor(r3() * t.flower.length)];
@@ -382,6 +422,71 @@
         '<circle cx="60" cy="228" r="10" fill="#f2cc8f"/><path d="M44 222 a16 9 0 0 1 32 0Z" fill="#e9c46a"/><rect x="40" y="220" width="40" height="4" rx="2" fill="#e9c46a"/>' +
         '<path d="M48 258 l12 20 l12 -20 l-4 26 h-16Z" fill="#457b9d"/><circle cx="56.4" cy="227" r="1.4" fill="#432818"/><circle cx="63.6" cy="227" r="1.4" fill="#432818"/>' +
         '<path d="M56 232 q4 3 8 0" stroke="#432818" stroke-width="1.4" fill="none" stroke-linecap="round"/></g>';
+    if (themeName === 'lunar') {
+      for (i = 0; i < 5; i++) {
+        var lx2 = 110 + i * 190;
+        extras += '<line x1="' + lx2 + '" y1="92" x2="' + lx2 + '" y2="112" stroke="#bc4749" stroke-width="2"/>' +
+          '<ellipse cx="' + lx2 + '" cy="126" rx="17" ry="14" fill="#d62839"/>' +
+          '<rect x="' + (lx2 - 6) + '" y="110" width="12" height="5" rx="2" fill="#ffd166"/>' +
+          '<rect x="' + (lx2 - 6) + '" y="137" width="12" height="5" rx="2" fill="#ffd166"/>' +
+          '<line x1="' + lx2 + '" y1="142" x2="' + lx2 + '" y2="156" stroke="#ffd166" stroke-width="2.4"/>' +
+          '<circle cx="' + lx2 + '" cy="126" r="5" fill="#ffd166"/>';
+      }
+    }
+    if (themeName === 'christmas') {
+      extras += '<g><rect x="52" y="272" width="10" height="26" rx="3" fill="#8a5a33"/>' +
+        '<path d="M57 196 L84 246 L70 246 L90 282 L24 282 L44 246 L30 246Z" fill="#1b4332"/>' +
+        '<circle cx="57" cy="192" r="6" fill="#ffd166"/>';
+      var bulbCols = ['#d62839', '#ffd166', '#8ecae6', '#ff8fab'];
+      for (i = 0; i < 9; i++)
+        extras += '<circle class="firefly" cx="' + (38 + (i * 23) % 40) + '" cy="' + (222 + i * 7) + '" r="3" fill="' + bulbCols[i % 4] + '" style="animation-delay:-' + (i * 0.4) + 's"/>';
+      extras += '</g>';
+      for (i = 0; i < 26; i++)
+        extras += '<circle class="snow" cx="' + f(40 + r3() * (W - 80)) + '" cy="' + f(100 + r3() * 180) + '" r="' + f(1.6 + r3() * 2) + '" fill="#ffffff" opacity=".9" style="animation-delay:-' + f(r3() * 7) + 's"/>';
+    }
+    if (themeName === 'halloween') {
+      for (i = 0; i < 3; i++) {
+        var px = 90 + i * 380 + r3() * 60;
+        extras += '<ellipse cx="' + f(px) + '" cy="292" rx="17" ry="14" fill="#f4842c"/>' +
+          '<rect x="' + f(px - 2.4) + '" y="274" width="5" height="8" rx="2" fill="#4c7a3a"/>' +
+          '<path d="M' + f(px - 9) + ' 288 l5 -5 l5 5 M' + f(px + 1) + ' 288 l5 -5 l5 5" stroke="#432818" stroke-width="2.4" fill="none"/>' +
+          '<path d="M' + f(px - 9) + ' 298 q9 7 18 0 l-3 5 l-4 -3 l-4 3 l-4 -3Z" fill="#432818"/>';
+      }
+      for (i = 0; i < 4; i++) {
+        var batx = 140 + r3() * (W - 300), baty = 118 + r3() * 50;
+        extras += '<path d="M' + f(batx) + ' ' + f(baty) + ' q-8 -7 -15 -2 q4 1 4 5 q-4 -2 -7 1 q8 5 18 1 q10 4 18 -1 q-3 -3 -7 -1 q0 -4 4 -5 q-7 -5 -15 2Z" fill="#1a1426"/>';
+      }
+    }
+    if (themeName === 'newyear' || themeName === 'lunar') {
+      for (i = 0; i < 4; i++) {
+        var fwx = 150 + i * 230 + r3() * 70, fwy = 128 + r3() * 36, fwc = t.flower[i % t.flower.length];
+        for (var fi2 = 0; fi2 < 8; fi2++) {
+          var fa = fi2 * Math.PI / 4;
+          extras += '<line x1="' + f(fwx + Math.cos(fa) * 6) + '" y1="' + f(fwy + Math.sin(fa) * 6) + '" x2="' + f(fwx + Math.cos(fa) * 17) + '" y2="' + f(fwy + Math.sin(fa) * 17) + '" stroke="' + fwc + '" stroke-width="2.4" stroke-linecap="round" opacity=".9"/>';
+        }
+        extras += '<circle cx="' + f(fwx) + '" cy="' + f(fwy) + '" r="3" fill="#ffffff"/>';
+      }
+    }
+    if (themeName === 'valentine') {
+      for (i = 0; i < 7; i++) {
+        var hx = 90 + r3() * (W - 180), hy = 122 + r3() * 90, hs = 0.7 + r3() * 0.7;
+        extras += '<path class="flutter" style="animation-delay:-' + f(r3() * 5) + 's" d="M' + f(hx) + ' ' + f(hy + 8 * hs) +
+          ' q' + f(-11 * hs) + ' ' + f(-8 * hs) + ' ' + f(-6 * hs) + ' ' + f(-14 * hs) +
+          ' q' + f(4 * hs) + ' ' + f(-4 * hs) + ' ' + f(6 * hs) + ' ' + f(1 * hs) +
+          ' q' + f(2 * hs) + ' ' + f(-5 * hs) + ' ' + f(6 * hs) + ' ' + f(-1 * hs) +
+          ' q' + f(5 * hs) + ' ' + f(6 * hs) + ' ' + f(-6 * hs) + ' ' + f(14 * hs) + 'Z" fill="#ff5d8f" opacity=".85"/>';
+      }
+    }
+    if (themeName === 'midautumn') {
+      extras += '<circle cx="' + (W - 96) + '" cy="56" r="27" fill="#ffe8b3"/><circle cx="' + (W - 106) + '" cy="48" r="5" fill="#f2d492"/><circle cx="' + (W - 86) + '" cy="64" r="4" fill="#f2d492"/>' +
+        '<g fill="#f4f1de" opacity=".92"><ellipse cx="' + (W - 150) + '" cy="296" rx="13" ry="8.6"/><circle cx="' + (W - 161) + '" cy="289" r="7"/>' +
+        '<ellipse cx="' + (W - 164) + '" cy="276" rx="3" ry="8" transform="rotate(-14 ' + (W - 164) + ' 276)"/>' +
+        '<ellipse cx="' + (W - 156) + '" cy="275" rx="3" ry="8" transform="rotate(10 ' + (W - 156) + ' 275)"/></g>';
+      for (i = 0; i < 3; i++) {
+        var mtx = 110 + i * 300;
+        extras += '<ellipse cx="' + mtx + '" cy="294" rx="16" ry="11" fill="#e9c46a"/><path d="M' + (mtx - 16) + ' 294 h32 M' + mtx + ' 283 v22" stroke="#d9a441" stroke-width="2"/>';
+      }
+    }
     // picket fence along the bottom of the plot
     var fence = '<g fill="' + (themeName === 'night' ? '#46587a' : '#ffffff') + '" opacity=".9">';
     for (var fx = 40; fx < W - 44; fx += 26)

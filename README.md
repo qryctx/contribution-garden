@@ -79,6 +79,27 @@ Your primary programming language tints the accent flowers — a JavaScript
 dev gets yellow blooms, a Rust dev gets orange ones. A 7+ day streak earns
 a sunshine badge, and today is circled so you can spot it at a glance.
 
+## Holiday editions 🎉
+
+With `theme: auto`, your garden dresses up for festivals by itself:
+**Lunar New Year** 🧧 (lanterns & fireworks), **Mid-Autumn** 🌕 (moon, rabbit,
+mooncakes), **Christmas** 🎄, **New Year** 🎆, **Halloween** 🎃 and
+**Valentine's** 💗. Each can also be set explicitly, e.g. `theme: lunar`.
+
+![lunar](docs/demo-lunar.svg)
+
+## Dark-mode twin 🌙
+
+Add `dark-output: garden-dark.svg` and your README can follow the reader's
+GitHub theme:
+
+```html
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="garden-dark.svg">
+  <img alt="My contribution garden" src="garden.svg">
+</picture>
+```
+
 ## Garden types 🧺
 
 Not everyone wants flowers. Pick a whole different world with `garden-type`:

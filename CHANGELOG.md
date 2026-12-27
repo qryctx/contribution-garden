@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.7.0 — 2026-12-27
+- Holiday editions: theme:auto dresses up for Lunar New Year, Mid-Autumn,
+  Christmas, New Year, Halloween and Valentine's (lanterns, fireworks,
+  pumpkins, mooncakes…)
+- Dark-mode twin: new dark-output input for <picture> READMEs
+
 ## v1.6.0 — 2026-12-27
 - Performance: one sway animation per week-column instead of per plant
   (214 → 61 animated elements), integer coordinates, leaner shadows/titles.

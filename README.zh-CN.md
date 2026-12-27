@@ -74,6 +74,25 @@ Actions 生长，每天自动更新。
 你的主力编程语言会决定点缀花的颜色——写 JavaScript 的开黄花，
 写 Rust 的开橙花。连续 7 天以上有阳光徽章，今天会被虚线圈出来。
 
+## 节日限定 🎉
+
+用 `theme: auto`，花园会自己为节日换装：**春节** 🧧（灯笼+烟花）、
+**中秋** 🌕（月亮、玉兔、月饼）、**圣诞** 🎄、**元旦** 🎆、
+**万圣节** 🎃、**情人节** 💗。也可以直接指定，如 `theme: lunar`。
+
+![春节](docs/demo-lunar.svg)
+
+## 深色双图 🌙
+
+加上 `dark-output: garden-dark.svg`，README 就能跟随访客的 GitHub 主题：
+
+```html
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="garden-dark.svg">
+  <img alt="我的贡献花园" src="garden.svg">
+</picture>
+```
+
 ## 花园品类 🧺
 
 不是所有人都想要花。用 `garden-type` 换一整个世界：

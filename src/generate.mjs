@@ -106,3 +106,14 @@ const svg = renderGardenSVG(days, username, theme, 'GitHub contributions', optio
 mkdirSync(dirname(output) || '.', { recursive: true });
 writeFileSync(output, svg);
 console.log(`🌱 Wrote ${output} for ${username} (${days.length} days, theme=${theme})`);
+
+// Optional dark-mode twin for <picture> READMEs.
+const darkOutput = process.env.INPUT_DARK_OUTPUT;
+if (darkOutput) {
+  const darkOptions = { ...options };
+  delete darkOptions.palette;
+  const darkSvg = renderGardenSVG(days, username, 'night', 'GitHub contributions', darkOptions);
+  mkdirSync(dirname(darkOutput) || '.', { recursive: true });
+  writeFileSync(darkOutput, darkSvg);
+  console.log(`🌙 Wrote ${darkOutput} (dark twin)`);
+}

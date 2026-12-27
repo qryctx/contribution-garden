@@ -32,7 +32,7 @@ test('auto theme follows the season', () => {
   assert.equal(G.resolveTheme('auto', new Date('2026-04-01')), 'spring');
   assert.equal(G.resolveTheme('auto', new Date('2026-07-01')), 'summer');
   assert.equal(G.resolveTheme('auto', new Date('2026-10-01')), 'autumn');
-  assert.equal(G.resolveTheme('auto', new Date('2026-01-01')), 'winter');
+  assert.equal(G.resolveTheme('auto', new Date('2026-01-15T12:00:00')), 'winter');
   assert.equal(G.resolveTheme('night'), 'night');
   assert.equal(G.resolveTheme('nope'), 'spring');
 });
@@ -89,4 +89,16 @@ test('english garden and accent does not mutate theme', () => {
   assert.ok(svg.includes("octocat's contribution garden"));
   assert.ok(svg.includes('contributions'));
   assert.equal(G.THEMES.spring.flower[0], before);
+});
+
+test('holiday auto themes', () => {
+  assert.equal(G.resolveTheme('auto', new Date('2026-02-17T12:00:00')), 'lunar');
+  assert.equal(G.resolveTheme('auto', new Date('2026-12-25T12:00:00')), 'christmas');
+  assert.equal(G.resolveTheme('auto', new Date('2026-10-31T12:00:00')), 'halloween');
+  assert.equal(G.resolveTheme('auto', new Date('2026-09-25T12:00:00')), 'midautumn');
+  assert.equal(G.resolveTheme('auto', new Date('2026-06-01T12:00:00')), 'summer');
+  for (const t of ['christmas','newyear','halloween','valentine','lunar','midautumn']) {
+    const svg = G.renderGardenSVG(G.demoDays('octocat'), 'octocat', t, 's');
+    assert.ok(svg.startsWith('<svg'), t);
+  }
 });
