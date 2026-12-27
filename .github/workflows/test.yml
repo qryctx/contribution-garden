@@ -1,0 +1,27 @@
+name: Test
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Web copy in sync
+        run: diff src/garden.cjs garden.js
+      - name: Unit tests
+        run: npm test
+      - name: Validate community themes
+        run: |
+          node -e "
+            const fs=require('fs'),G=require('./src/garden.cjs');
+            for (const f of fs.readdirSync('themes')) {
+              const t=JSON.parse(fs.readFileSync('themes/'+f,'utf8'));
+              if (!/^[a-z0-9][a-z0-9-]*$/.test(t.id)) throw new Error(f+': bad id');
+              if (!G.validatePalette(t.palette)) throw new Error(f+': palette failed validation');
+              console.log(f,'ok');
+            }"
