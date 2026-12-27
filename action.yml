@@ -11,7 +11,7 @@ inputs:
     required: false
     default: ${{ github.repository_owner }}
   theme:
-    description: "Garden theme: spring, summer, autumn, winter or night"
+    description: "Garden theme: auto (by season), spring, summer, autumn, winter or night"
     required: false
     default: spring
   output:

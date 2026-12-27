@@ -27,3 +27,27 @@ test('escapes usernames', () => {
   const svg = G.renderGardenSVG(G.demoDays('x'), '<script>', 'spring', 's');
   assert.ok(!svg.includes('<script>'));
 });
+
+test('auto theme follows the season', () => {
+  assert.equal(G.resolveTheme('auto', new Date('2026-04-01')), 'spring');
+  assert.equal(G.resolveTheme('auto', new Date('2026-07-01')), 'summer');
+  assert.equal(G.resolveTheme('auto', new Date('2026-10-01')), 'autumn');
+  assert.equal(G.resolveTheme('auto', new Date('2026-01-01')), 'winter');
+  assert.equal(G.resolveTheme('night'), 'night');
+  assert.equal(G.resolveTheme('nope'), 'spring');
+});
+
+test('accent color and language label are applied', () => {
+  const svg = G.renderGardenSVG(G.demoDays('octocat'), 'octocat', 'spring', 's',
+    { accent: '#f1e05a', language: 'JavaScript' });
+  assert.ok(svg.includes('#f1e05a'));
+  assert.ok(svg.includes('JavaScript'));
+});
+
+test('today is marked and long streaks get a badge', () => {
+  const days = G.demoDays('octocat').map((d, i, a) =>
+    i >= a.length - 10 ? { ...d, level: 3, count: 9 } : d);
+  const svg = G.renderGardenSVG(days, 'octocat', 'spring', 's');
+  assert.ok(svg.includes('(today)'));
+  assert.ok(svg.includes('阳光正好'));
+});

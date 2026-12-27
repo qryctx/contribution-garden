@@ -45,7 +45,7 @@
          - uses: actions/checkout@v4
          - uses: qryctx/contribution-garden@v1
            with:
-             theme: spring   # spring | summer | autumn | winter | night
+             theme: auto     # auto（随季节）| spring | summer | autumn | winter | night
          - run: |
              git config user.name "github-actions[bot]"
              git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -67,14 +67,17 @@ Actions 生长，每天自动更新。
 ## 主题
 
 春 🌸 / 夏 🌻 / 秋 🍂 / 冬 ❄️ / 夜 🌙，夜里有月亮、星星和萤火虫，
-冬天会飘雪，秋天会落叶。
+冬天会飘雪，秋天会落叶。用 `theme: auto` 花园会随真实季节变化。
+
+你的主力编程语言会决定点缀花的颜色——写 JavaScript 的开黄花，
+写 Rust 的开橙花。连续 7 天以上有阳光徽章，今天会被虚线圈出来。
 
 ## 选项
 
 | 输入 | 默认 | 说明 |
 |---|---|---|
 | `username` | 仓库所有者 | 为谁种花园 |
-| `theme` | `spring` | `spring` / `summer` / `autumn` / `winter` / `night` |
+| `theme` | `spring` | `auto`（随季节）/ `spring` / `summer` / `autumn` / `winter` / `night` |
 | `output` | `garden.svg` | SVG 输出路径 |
 | `token` | `${{ github.token }}` | 读取贡献日历的 token |
 

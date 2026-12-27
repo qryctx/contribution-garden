@@ -19,6 +19,9 @@ if (!token) { console.error('Missing token. Pass `token: ${{ github.token }}` (t
 const query = `
   query($login: String!) {
     user(login: $login) {
+      repositories(first: 100, ownerAffiliations: OWNER, isFork: false, orderBy: { field: PUSHED_AT, direction: DESC }) {
+        nodes { primaryLanguage { name color } }
+      }
       contributionsCollection {
         contributionCalendar {
           weeks {
@@ -58,7 +61,19 @@ const days = weeks.flatMap(w => w.contributionDays).map(d => ({
   level: d.contributionCount >= 20 ? 5 : (LEVEL[d.contributionLevel] ?? 0),
 }));
 
-const svg = renderGardenSVG(days, username, theme, 'GitHub contributions');
+// Primary language decides the garden's accent flower color.
+const langCounts = new Map();
+for (const repo of json.data.user.repositories?.nodes ?? []) {
+  const lang = repo.primaryLanguage;
+  if (lang?.name) {
+    const entry = langCounts.get(lang.name) ?? { count: 0, color: lang.color };
+    entry.count++; langCounts.set(lang.name, entry);
+  }
+}
+const topLang = [...langCounts.entries()].sort((a, b) => b[1].count - a[1].count)[0];
+const options = topLang ? { accent: topLang[1].color || undefined, language: topLang[0] } : {};
+
+const svg = renderGardenSVG(days, username, theme, 'GitHub contributions', options);
 mkdirSync(dirname(output) || '.', { recursive: true });
 writeFileSync(output, svg);
 console.log(`🌱 Wrote ${output} for ${username} (${days.length} days, theme=${theme})`);

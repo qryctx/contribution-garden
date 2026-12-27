@@ -28,7 +28,7 @@
 </head>
 <body>
 <div class="wrap">
-  <div style="font-size:13px;color:var(--accent);font-weight:700;letter-spacing:.18em">CONTRIBUTION GARDEN · 原型 v2</div>
+  <div style="font-size:13px;color:var(--accent);font-weight:700;letter-spacing:.18em">CONTRIBUTION GARDEN · 在线生成器</div>
   <h1>🌱 贡献花园</h1>
   <p class="sub">把你的 GitHub 贡献图变成一片会生长的花园：提交多的时候开花，断更的时候土地休眠。生成后嵌入 README，每天自动更新——你的主页从此是一片活的花园。</p>
 
@@ -44,6 +44,7 @@
       <button data-theme="autumn">🍂 秋</button>
       <button data-theme="winter">❄️ 冬</button>
       <button data-theme="night">🌙 夜</button>
+      <button data-theme="auto">🌍 随季节</button>
     </div>
     <p id="status"></p>
     <div id="stage"></div>
@@ -60,7 +61,7 @@
   <div class="grid">
     <div class="card">
       <h3>怎么让它每天自动更新？</h3>
-      <p class="note">正式版是一个 GitHub Action：每天定时读取你的贡献数据，重新生成 <code>garden.svg</code> 并提交回你的主页仓库。README 里只需一行图片引用，花园就会自己生长、开花、过冬。</p>
+      <p class="note">它是一个 GitHub Action：每天定时读取你的贡献数据，重新生成 <code>garden.svg</code> 并提交回你的主页仓库。README 里只需一行图片引用，花园就会自己生长、开花、过冬。</p>
       <pre id="yaml"></pre>
       <button id="copyYaml" class="ghost">复制 Action 配置</button>
     </div>
@@ -76,7 +77,7 @@
       </p>
     </div>
   </div>
-  <p class="note" style="margin-top:18px">原型说明：优先尝试读取公开贡献数据；读取失败时使用按用户名生成的示例数据，并在图上明确标注。正式版通过 GitHub Action 在用户自己的仓库里生成，不需要服务器。花园里的植物会轻轻摇晃，太阳光芒缓慢旋转——这些动画在 GitHub README 里也能播放。</p>
+  <p class="note" style="margin-top:18px">说明：生成器优先读取公开贡献数据；读取失败时使用按用户名生成的示例数据，并在图上明确标注。通过 GitHub Action 安装后，花园在你自己的仓库里每天自动更新，不需要服务器。花园里的植物会轻轻摇晃，太阳光芒缓慢旋转——这些动画在 GitHub README 里也能播放。</p>
 </div>
 
 <script src="garden.js"></script>
@@ -120,7 +121,7 @@ async function load(name,useDemo){
   try{days=await fetchDays(username);sourceLabel='GitHub 公开贡献数据';
     $('#status').textContent='已生成 '+username+' 的真实贡献花园。';}
   catch(e){days=ContributionGarden.demoDays(username);sourceLabel='示例数据（真实数据读取失败）';
-    $('#status').textContent='真实贡献数据读取失败，已用示例数据演示效果；正式版通过 GitHub Action 读取，不受此限制。';}
+    $('#status').textContent='真实贡献数据读取失败，已用示例数据演示效果；通过 GitHub Action 安装后不受此限制。';}
   render();
 }
 $('#go').onclick=()=>load($('#user').value,false);

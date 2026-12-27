@@ -113,8 +113,21 @@
     return shadow + '<g class="sway" style="transform-origin:' + f(x) + 'px ' + f(gy) + 'px;animation-delay:-' + delay + 's">' + inner + '</g>';
   }
 
-  function renderGardenSVG(days, username, themeName, sourceLabel) {
-    var t = THEMES[themeName] || THEMES.spring;
+  function resolveTheme(themeName, now) {
+    if (themeName !== 'auto') return THEMES[themeName] ? themeName : 'spring';
+    var m = (now || new Date()).getMonth() + 1;
+    if (m >= 3 && m <= 5) return 'spring';
+    if (m >= 6 && m <= 8) return 'summer';
+    if (m >= 9 && m <= 11) return 'autumn';
+    return 'winter';
+  }
+
+  function renderGardenSVG(days, username, themeName, sourceLabel, options) {
+    options = options || {};
+    themeName = resolveTheme(themeName, options.now);
+    var base = THEMES[themeName];
+    var t = Object.assign({}, base, { flower: base.flower.slice() });
+    if (options.accent) t.flower[0] = options.accent; // primary-language flower color
     var W = 980, H = 340;
     var cols = Math.ceil(days.length / 7);
     var gx = 64, gw = W - gx - 36, cw = gw / cols;
@@ -176,9 +189,12 @@
       var x = gx + col * cw + cw / 2, gy = gy0 + row * rowH + 14;
       if (row === 0) {
         var m = parseInt(day.date.slice(5, 7), 10) - 1;
-        if (m !== lastMonth) { lastMonth = m; if (col > 0) grid += '<text x="' + f(gx + col * cw) + '" y="' + (gy0 - 8) + '" font-size="11" fill="' + t.muted + '" ' + font + '>' + months[m] + '</text>'; }
+        if (m !== lastMonth) { lastMonth = m; grid += '<text x="' + f(gx + col * cw) + '" y="' + (gy0 - 8) + '" font-size="11" fill="' + t.muted + '" ' + font + '>' + months[m] + '</text>'; }
       }
-      cells += '<g><title>' + esc(day.date) + ' · ' + (day.count || 0) + ' contributions</title>' + plant(x, gy, Math.min(day.level, 5), t, rnd) + '</g>';
+      var isToday = idx === days.length - 1;
+      cells += '<g><title>' + esc(day.date) + (isToday ? ' (today)' : '') + ' · ' + (day.count || 0) + ' contributions</title>' +
+        (isToday ? '<circle cx="' + f(x) + '" cy="' + f(gy - 6) + '" r="10.5" fill="none" stroke="' + t.sun + '" stroke-width="1.8" stroke-dasharray="3 3" opacity=".95"/>' : '') +
+        plant(x, gy, Math.min(day.level, 5), t, rnd) + '</g>';
     });
 
     var sproutIcon = '<g transform="translate(30,26)"><path d="M8 22 V10" stroke="' + t.stem + '" stroke-width="2.6" stroke-linecap="round"/>' +
@@ -202,11 +218,16 @@
       '<text x="60" y="74" font-size="13.5" fill="' + t.muted + '" ' + font + '>过去一年 ' + total + ' 次贡献 · 活跃 ' + active + ' 天 · 开花 ' + flowers + ' 朵 · 当前连续 ' + streak + ' 天</text>' +
       '<rect x="28" y="92" width="' + (W - 56) + '" height="216" rx="18" fill="' + t.panel + '"/>' +
       grid + cells +
-      '<text x="36" y="' + (H - 14) + '" font-size="12" fill="' + t.muted + '" ' + font + '>Contribution Garden · 数据来源：' + esc(sourceLabel || '') + '</text>' +
+      (streak >= 7
+        ? '<g><rect x="' + (W - 196) + '" y="' + (H - 34) + '" width="160" height="24" rx="12" fill="' + t.sun + '"/>' +
+          '<text x="' + (W - 116) + '" y="' + (H - 18) + '" font-size="12.5" font-weight="700" fill="#5b3a00" text-anchor="middle" ' + font + '>连续 ' + streak + ' 天 · 阳光正好</text></g>'
+        : '') +
+      '<text x="36" y="' + (H - 14) + '" font-size="12" fill="' + t.muted + '" ' + font + '>Contribution Garden · 数据来源：' + esc(sourceLabel || '') +
+      (options.language ? ' · 主力语言 ' + esc(options.language) : '') + '</text>' +
       '</svg>';
   }
 
-  var api = { THEMES: THEMES, demoDays: demoDays, renderGardenSVG: renderGardenSVG, seededRand: seededRand };
+  var api = { THEMES: THEMES, demoDays: demoDays, renderGardenSVG: renderGardenSVG, seededRand: seededRand, resolveTheme: resolveTheme };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.ContributionGarden = api;
 })(typeof window !== 'undefined' ? window : globalThis);

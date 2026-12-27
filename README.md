@@ -45,7 +45,7 @@ simply rests — no punishment, just a gentle reminder to come back and water it
          - uses: actions/checkout@v4
          - uses: qryctx/contribution-garden@v1
            with:
-             theme: spring   # spring | summer | autumn | winter | night
+             theme: auto     # auto (by season) | spring | summer | autumn | winter | night
          - run: |
              git config user.name "github-actions[bot]"
              git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -71,13 +71,18 @@ using GitHub Actions, and updates itself daily.
 | ![spring](docs/demo-spring.svg) | ![summer](docs/demo-summer.svg) | ![autumn](docs/demo-autumn.svg) | ![winter](docs/demo-winter.svg) | ![night](docs/demo-night.svg) |
 
 Night has a moon, stars and fireflies. Winter snows. Autumn drops leaves.
+With `theme: auto` the garden changes with the real seasons.
+
+Your primary programming language tints the accent flowers — a JavaScript
+dev gets yellow blooms, a Rust dev gets orange ones. A 7+ day streak earns
+a sunshine badge, and today is circled so you can spot it at a glance.
 
 ## Options
 
 | Input | Default | Description |
 |---|---|---|
 | `username` | repository owner | Whose garden to grow |
-| `theme` | `spring` | `spring` / `summer` / `autumn` / `winter` / `night` |
+| `theme` | `spring` | `auto` (follows the season) / `spring` / `summer` / `autumn` / `winter` / `night` |
 | `output` | `garden.svg` | Where to write the SVG |
 | `token` | `${{ github.token }}` | Token for reading the contribution calendar |
 
