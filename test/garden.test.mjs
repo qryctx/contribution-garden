@@ -108,5 +108,5 @@ test('visual snapshot: demo garden hash is stable', async () => {
   const svg = G.renderGardenSVG(G.demoDays('snapshot'), 'snapshot', 'spring', 'sample');
   const hash = createHash('sha256').update(svg).digest('hex');
   // If this fails, rendering changed: eyeball the demo, then update the hash.
-  assert.equal(hash, '937e8556a954f5c0855d641215581bfac38b09e81b76c0030e37a5e1ee804bea');
+  assert.equal(hash, '9e7de15c8ad29aa4a43104511238e604562fa424d794a898c695fea0b1cd7d76');
 });

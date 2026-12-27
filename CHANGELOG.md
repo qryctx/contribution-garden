@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.12.0 — 2026-12-27
+- Three new bloom species: hydrangea, iris, poppy (nine in rotation)
+- Species-request issue template: ask for new plants and creatures
+
 ## v1.11.0 — 2026-12-27
 - scale: absolute — fixed thresholds so gardens compare across people
 - year: 2025 — grow a specific year's garden

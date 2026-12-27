@@ -1,0 +1,26 @@
+name: 🌼 Species request
+description: Ask for a new flower, plant or creature in the garden
+title: "[species] "
+labels: [species-request]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Species name
+      placeholder: e.g. Hydrangea, cactus, firefly jar
+    validations:
+      required: true
+  - type: dropdown
+    id: level
+    attributes:
+      label: Which level should it appear at?
+      options:
+        - Level 4 bloom (prolific day)
+        - Level 3 bud (active day)
+        - Level 5 tree (milestone day)
+        - Creature / decoration
+  - type: textarea
+    id: look
+    attributes:
+      label: What should it look like?
+      description: Colors, shape, links to reference photos help!

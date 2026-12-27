@@ -209,7 +209,7 @@
         ' q' + f(-3.8 * s) + ' ' + f(-1 * s) + ' ' + f(-3.4 * s) + ' ' + f(-6.4 * s) + 'Z" fill="' + c + '"/>';
       }
     } else if (level === 4) {
-      var species = Math.floor(rnd() * 6), petals = '', i, a;
+      var species = Math.floor(rnd() * 9), petals = '', i, a;
       if (species === 0) {           // daisy
         for (i = 0; i < 8; i++) { a = i * Math.PI / 4;
           petals += '<ellipse cx="' + f(x + Math.cos(a) * 4.4 * s) + '" cy="' + f(topY - 2 + Math.sin(a) * 4.4 * s) + '" rx="' + f(3 * s) + '" ry="' + f(1.9 * s) +
@@ -238,6 +238,19 @@
           ' q' + f(-4.8 * s) + ' ' + f(0.4 * s) + ' ' + f(-6.4 * s) + ' ' + f(-5 * s) + 'Z" fill="' + c + '" opacity=".75"/>' +
           '<path d="M' + f(x + 6.4 * s) + ' ' + f(topY - 4 * s) + ' q' + f(-4.6 * s) + ' ' + f(1.4 * s) + ' ' + f(-6.4 * s) + ' ' + f(5 * s) +
           ' q' + f(4.8 * s) + ' ' + f(0.4 * s) + ' ' + f(6.4 * s) + ' ' + f(-5 * s) + 'Z" fill="' + c + '" opacity=".75"/>';
+      } else if (species === 6) {    // hydrangea cluster
+        var hspots = [[-3.4, -4.6], [0, -6.4], [3.4, -4.6], [-2, -1.6], [2, -1.6], [0, -3.4]];
+        for (i = 0; i < hspots.length; i++)
+          inner += '<circle cx="' + f(x + hspots[i][0] * s) + '" cy="' + f(topY + hspots[i][1] * s) + '" r="' + f(2.3 * s) + '" fill="' + c + '" opacity="' + (0.75 + (i % 3) * 0.12) + '"/>';
+      } else if (species === 7) {    // iris
+        inner += '<path d="M' + f(x) + ' ' + f(topY - 9 * s) + ' q' + f(3 * s) + ' ' + f(4 * s) + ' ' + f(1 * s) + ' ' + f(7 * s) + ' q' + f(-2 * s) + ' ' + f(-3 * s) + ' ' + f(-1 * s) + ' ' + f(-7 * s) + 'Z" fill="' + c + '"/>' +
+          '<path d="M' + f(x - 1 * s) + ' ' + f(topY - 2 * s) + ' q' + f(-6 * s) + ' ' + f(-1 * s) + ' ' + f(-6.4 * s) + ' ' + f(3.4 * s) + ' q' + f(4 * s) + ' ' + f(2 * s) + ' ' + f(6.4 * s) + ' ' + f(-0.6 * s) + 'Z" fill="' + c + '" opacity=".8"/>' +
+          '<path d="M' + f(x + 1 * s) + ' ' + f(topY - 2 * s) + ' q' + f(6 * s) + ' ' + f(-1 * s) + ' ' + f(6.4 * s) + ' ' + f(3.4 * s) + ' q' + f(-4 * s) + ' ' + f(2 * s) + ' ' + f(-6.4 * s) + ' ' + f(-0.6 * s) + 'Z" fill="' + c + '" opacity=".8"/>' +
+          '<circle cx="' + f(x) + '" cy="' + f(topY - 2.4 * s) + '" r="' + f(1.5 * s) + '" fill="' + t.center + '"/>';
+      } else if (species === 8) {    // poppy
+        for (i = 0; i < 4; i++) { a = i * Math.PI / 2 + 0.4;
+          inner += '<ellipse cx="' + f(x + Math.cos(a) * 3.6 * s) + '" cy="' + f(topY - 2 + Math.sin(a) * 3.6 * s) + '" rx="' + f(4 * s) + '" ry="' + f(3.2 * s) + '" fill="' + c + '" opacity=".92" transform="rotate(' + f(a * 180 / Math.PI) + ' ' + f(x + Math.cos(a) * 3.6 * s) + ' ' + f(topY - 2 + Math.sin(a) * 3.6 * s) + ')"/>'; }
+        inner += '<circle cx="' + f(x) + '" cy="' + f(topY - 2) + '" r="' + f(2.2 * s) + '" fill="#3a2d20"/>';
       } else {                        // lavender spike
         for (i = 0; i < 5; i++) {
           inner += '<circle cx="' + f(x + (i % 2 ? 1.8 : -1.8) * s) + '" cy="' + f(topY - i * 2.6 * s) + '" r="' + f(2.1 * s) + '" fill="' + c + '"/>'; }
