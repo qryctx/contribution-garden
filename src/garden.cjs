@@ -92,16 +92,46 @@
         ' q' + f(1 * s) + ' ' + f(-2.6 * s) + ' ' + f(4.6 * s) + ' ' + f(-3 * s) +
         ' q' + f(-0.6 * s) + ' ' + f(3.6 * s) + ' ' + f(-4.6 * s) + ' ' + f(4.6 * s) + 'Z" fill="' + t.leaf + '"/>';
     } else if (level === 2) {
-      inner += '<circle cx="' + f(x) + '" cy="' + f(topY - 1) + '" r="' + f(2.6 * s) + '" fill="' + t.leafDark + '"/>' +
-        '<circle cx="' + f(x - 1) + '" cy="' + f(topY - 2) + '" r="' + f(1.2 * s) + '" fill="' + t.leaf + '"/>';
+      var v2 = Math.floor(rnd() * 3);
+      if (v2 === 0) {              // bush
+        inner += '<circle cx="' + f(x) + '" cy="' + f(topY - 1) + '" r="' + f(2.6 * s) + '" fill="' + t.leafDark + '"/>' +
+          '<circle cx="' + f(x - 1) + '" cy="' + f(topY - 2) + '" r="' + f(1.2 * s) + '" fill="' + t.leaf + '"/>';
+      } else if (v2 === 1) {       // fern fronds
+        inner += '<path d="M' + f(x) + ' ' + f(gy) + ' q' + f(-5 * s) + ' ' + f(-6 * s) + ' ' + f(-6 * s) + ' ' + f(-10 * s) +
+          ' M' + f(x) + ' ' + f(gy) + ' q0 ' + f(-8 * s) + ' ' + f(1 * s) + ' ' + f(-12 * s) +
+          ' M' + f(x) + ' ' + f(gy) + ' q' + f(5 * s) + ' ' + f(-6 * s) + ' ' + f(6 * s) + ' ' + f(-10 * s) +
+          '" stroke="' + t.leaf + '" stroke-width="' + f(1.5 * s) + '" fill="none" stroke-linecap="round"/>';
+      } else {                     // grass tuft with seed heads
+        inner += '<path d="M' + f(x - 2.4 * s) + ' ' + f(gy) + ' q' + f(-1 * s) + ' ' + f(-7 * s) + ' ' + f(-3 * s) + ' ' + f(-10 * s) +
+          ' M' + f(x) + ' ' + f(gy) + ' q0 ' + f(-8 * s) + ' ' + f(0.6 * s) + ' ' + f(-12 * s) +
+          ' M' + f(x + 2.4 * s) + ' ' + f(gy) + ' q' + f(1.4 * s) + ' ' + f(-7 * s) + ' ' + f(3.4 * s) + ' ' + f(-10 * s) +
+          '" stroke="' + t.leafDark + '" stroke-width="' + f(1.3 * s) + '" fill="none" stroke-linecap="round"/>' +
+          '<circle cx="' + f(x - 5.4 * s) + '" cy="' + f(gy - 10.4 * s) + '" r="' + f(1.3 * s) + '" fill="' + t.center + '"/>' +
+          '<circle cx="' + f(x + 0.6 * s) + '" cy="' + f(gy - 12.4 * s) + '" r="' + f(1.3 * s) + '" fill="' + t.center + '"/>' +
+          '<circle cx="' + f(x + 5.8 * s) + '" cy="' + f(gy - 10.4 * s) + '" r="' + f(1.3 * s) + '" fill="' + t.center + '"/>';
+      }
     } else if (level === 3) {
-      // tulip bud
+      var v3 = Math.floor(rnd() * 3);
+      if (v3 === 1) {              // mushroom
+        inner = '<rect x="' + f(x - 1.7 * s) + '" y="' + f(gy - 6 * s) + '" width="' + f(3.4 * s) + '" height="' + f(6 * s) + '" rx="1.6" fill="#fff7e8"/>' +
+          '<path d="M' + f(x - 6 * s) + ' ' + f(gy - 5.4 * s) + ' a' + f(6 * s) + ' ' + f(5 * s) + ' 0 0 1 ' + f(12 * s) + ' 0Z" fill="' + c + '"/>' +
+          '<circle cx="' + f(x - 2.6 * s) + '" cy="' + f(gy - 8 * s) + '" r="' + f(1.2 * s) + '" fill="#ffffff" opacity=".9"/>' +
+          '<circle cx="' + f(x + 2.4 * s) + '" cy="' + f(gy - 9.4 * s) + '" r="' + f(1 * s) + '" fill="#ffffff" opacity=".9"/>';
+      } else if (v3 === 2) {       // bellflowers
+        inner += '<path d="M' + f(x) + ' ' + f(topY + 1) + ' q' + f(-4.4 * s) + ' ' + f(1 * s) + ' ' + f(-5 * s) + ' ' + f(4.6 * s) +
+          ' M' + f(x) + ' ' + f(topY + 1) + ' q' + f(4.4 * s) + ' ' + f(1 * s) + ' ' + f(5 * s) + ' ' + f(4.6 * s) +
+          '" stroke="' + t.stem + '" stroke-width="' + f(1.3 * s) + '" fill="none"/>' +
+          '<path d="M' + f(x - 7.6 * s) + ' ' + f(topY + 8.6 * s) + ' q' + f(2.6 * s) + ' ' + f(-4.4 * s) + ' ' + f(5.2 * s) + ' 0 q' + f(-2.6 * s) + ' ' + f(1.6 * s) + ' ' + f(-5.2 * s) + ' 0Z" fill="' + c + '"/>' +
+          '<path d="M' + f(x + 2.4 * s) + ' ' + f(topY + 8.6 * s) + ' q' + f(2.6 * s) + ' ' + f(-4.4 * s) + ' ' + f(5.2 * s) + ' 0 q' + f(-2.6 * s) + ' ' + f(1.6 * s) + ' ' + f(-5.2 * s) + ' 0Z" fill="' + c + '"/>' +
+          '<circle cx="' + f(x) + '" cy="' + f(topY - 1) + '" r="' + f(2.2 * s) + '" fill="' + c + '"/>';
+      } else {                     // tulip bud
       inner += '<path d="M' + f(x - 3.4 * s) + ' ' + f(topY - 5 * s) + ' q' + f(1.2 * s) + ' ' + f(2.4 * s) + ' ' + f(2.2 * s) + ' ' + f(0.6 * s) +
         ' q' + f(1.2 * s) + ' ' + f(-2.2 * s) + ' ' + f(2.4 * s) + ' ' + f(-0.6 * s) +
         ' q' + f(0.4 * s) + ' ' + f(5.4 * s) + ' ' + f(-3.4 * s) + ' ' + f(6.4 * s) +
         ' q' + f(-3.8 * s) + ' ' + f(-1 * s) + ' ' + f(-3.4 * s) + ' ' + f(-6.4 * s) + 'Z" fill="' + c + '"/>';
+      }
     } else if (level === 4) {
-      var species = Math.floor(rnd() * 3), petals = '', i, a;
+      var species = Math.floor(rnd() * 6), petals = '', i, a;
       if (species === 0) {           // daisy
         for (i = 0; i < 8; i++) { a = i * Math.PI / 4;
           petals += '<ellipse cx="' + f(x + Math.cos(a) * 4.4 * s) + '" cy="' + f(topY - 2 + Math.sin(a) * 4.4 * s) + '" rx="' + f(3 * s) + '" ry="' + f(1.9 * s) +
@@ -112,12 +142,47 @@
           petals += '<ellipse cx="' + f(x + Math.cos(a) * 4.8 * s) + '" cy="' + f(topY - 2 + Math.sin(a) * 4.8 * s) + '" rx="' + f(3.2 * s) + '" ry="' + f(1.7 * s) +
             '" fill="#ffcf3f" transform="rotate(' + f(a * 180 / Math.PI) + ' ' + f(x + Math.cos(a) * 4.8 * s) + ' ' + f(topY - 2 + Math.sin(a) * 4.8 * s) + ')"/>'; }
         inner += petals + '<circle cx="' + f(x) + '" cy="' + f(topY - 2) + '" r="' + f(3.1 * s) + '" fill="#8a5a33"/>';
+      } else if (species === 3) {    // rose
+        inner += '<circle cx="' + f(x) + '" cy="' + f(topY - 2) + '" r="' + f(5 * s) + '" fill="' + c + '"/>' +
+          '<path d="M' + f(x - 3 * s) + ' ' + f(topY - 2) + ' a' + f(3 * s) + ' ' + f(3 * s) + ' 0 1 1 ' + f(3 * s) + ' ' + f(3 * s) +
+          ' a' + f(1.8 * s) + ' ' + f(1.8 * s) + ' 0 1 0 ' + f(-1.8 * s) + ' ' + f(-1.8 * s) +
+          '" stroke="rgba(0,0,0,.22)" stroke-width="' + f(1.3 * s) + '" fill="none" stroke-linecap="round"/>';
+      } else if (species === 4) {    // open tulip
+        inner += '<path d="M' + f(x - 5 * s) + ' ' + f(topY - 7 * s) + ' q' + f(2 * s) + ' ' + f(3 * s) + ' ' + f(3.4 * s) + ' ' + f(0.6 * s) +
+          ' q' + f(1.6 * s) + ' ' + f(-3.2 * s) + ' ' + f(3.2 * s) + ' ' + f(-0.6 * s) +
+          ' q' + f(0.8 * s) + ' ' + f(7.6 * s) + ' ' + f(-5 * s) + ' ' + f(8.6 * s) +
+          ' q' + f(-5.8 * s) + ' ' + f(-1 * s) + ' ' + f(-5 * s) + ' ' + f(-8.6 * s) + 'Z" fill="' + c + '"/>' +
+          '<path d="M' + f(x) + ' ' + f(topY - 6.4 * s) + ' v' + f(7 * s) + '" stroke="rgba(0,0,0,.15)" stroke-width="' + f(1.2 * s) + '"/>';
+      } else if (species === 5) {    // lotus
+        inner += '<path d="M' + f(x) + ' ' + f(topY - 8 * s) + ' q' + f(3.4 * s) + ' ' + f(4.6 * s) + ' 0 ' + f(9 * s) +
+          ' q' + f(-3.4 * s) + ' ' + f(-4.4 * s) + ' 0 ' + f(-9 * s) + 'Z" fill="' + c + '"/>' +
+          '<path d="M' + f(x - 6.4 * s) + ' ' + f(topY - 4 * s) + ' q' + f(4.6 * s) + ' ' + f(1.4 * s) + ' ' + f(6.4 * s) + ' ' + f(5 * s) +
+          ' q' + f(-4.8 * s) + ' ' + f(0.4 * s) + ' ' + f(-6.4 * s) + ' ' + f(-5 * s) + 'Z" fill="' + c + '" opacity=".75"/>' +
+          '<path d="M' + f(x + 6.4 * s) + ' ' + f(topY - 4 * s) + ' q' + f(-4.6 * s) + ' ' + f(1.4 * s) + ' ' + f(-6.4 * s) + ' ' + f(5 * s) +
+          ' q' + f(4.8 * s) + ' ' + f(0.4 * s) + ' ' + f(6.4 * s) + ' ' + f(-5 * s) + 'Z" fill="' + c + '" opacity=".75"/>';
       } else {                        // lavender spike
         for (i = 0; i < 5; i++) {
           inner += '<circle cx="' + f(x + (i % 2 ? 1.8 : -1.8) * s) + '" cy="' + f(topY - i * 2.6 * s) + '" r="' + f(2.1 * s) + '" fill="' + c + '"/>'; }
         inner += '<circle cx="' + f(x) + '" cy="' + f(topY - 13 * s) + '" r="' + f(2 * s) + '" fill="' + c + '"/>';
       }
     } else {                          // level 5: milestone tree
+      var v5 = Math.floor(rnd() * 3);
+      if (v5 === 1) {                // pine
+        inner = '<rect x="' + f(x - 1.4 * s) + '" y="' + f(gy - 5 * s) + '" width="' + f(2.8 * s) + '" height="' + f(5 * s) + '" rx="1.2" fill="#8a5a33"/>' +
+          '<path d="M' + f(x) + ' ' + f(gy - 24 * s) + ' L' + f(x + 5 * s) + ' ' + f(gy - 14 * s) + ' L' + f(x + 2.6 * s) + ' ' + f(gy - 14 * s) +
+          ' L' + f(x + 7 * s) + ' ' + f(gy - 5 * s) + ' L' + f(x - 7 * s) + ' ' + f(gy - 5 * s) + ' L' + f(x - 2.6 * s) + ' ' + f(gy - 14 * s) +
+          ' L' + f(x - 5 * s) + ' ' + f(gy - 14 * s) + 'Z" fill="' + t.leafDark + '"/>' +
+          '<circle cx="' + f(x) + '" cy="' + f(gy - 24.6 * s) + '" r="' + f(1.6 * s) + '" fill="' + t.center + '"/>';
+      } else if (v5 === 2) {         // blossom tree
+        inner = '<path d="M' + f(x) + ' ' + f(gy) + ' q' + f(-1 * s) + ' ' + f(-6 * s) + ' ' + f(-3.4 * s) + ' ' + f(-9 * s) +
+          ' M' + f(x) + ' ' + f(gy) + ' q' + f(1 * s) + ' ' + f(-6 * s) + ' ' + f(3.4 * s) + ' ' + f(-9 * s) +
+          '" stroke="#8a5a33" stroke-width="' + f(2.4 * s) + '" fill="none" stroke-linecap="round"/>' +
+          '<circle cx="' + f(x) + '" cy="' + f(gy - 15 * s) + '" r="' + f(8 * s) + '" fill="' + c + '"/>' +
+          '<circle cx="' + f(x - 6 * s) + '" cy="' + f(gy - 10.6 * s) + '" r="' + f(5.2 * s) + '" fill="' + c + '" opacity=".85"/>' +
+          '<circle cx="' + f(x + 6 * s) + '" cy="' + f(gy - 10.6 * s) + '" r="' + f(5.2 * s) + '" fill="' + c + '" opacity=".85"/>' +
+          '<circle cx="' + f(x - 3 * s) + '" cy="' + f(gy - 16 * s) + '" r="' + f(1.5 * s) + '" fill="#ffffff" opacity=".85"/>' +
+          '<circle cx="' + f(x + 3.4 * s) + '" cy="' + f(gy - 12.6 * s) + '" r="' + f(1.5 * s) + '" fill="#ffffff" opacity=".85"/>';
+      } else {                       // round fruit tree
       inner = '<rect x="' + f(x - 1.6 * s) + '" y="' + f(gy - 8 * s) + '" width="' + f(3.2 * s) + '" height="' + f(8 * s) + '" rx="1.4" fill="#8a5a33"/>' +
         '<circle cx="' + f(x) + '" cy="' + f(gy - 15 * s) + '" r="' + f(8 * s) + '" fill="' + t.leafDark + '"/>' +
         '<circle cx="' + f(x - 6 * s) + '" cy="' + f(gy - 10 * s) + '" r="' + f(5.4 * s) + '" fill="' + t.leaf + '"/>' +
@@ -125,6 +190,7 @@
         '<circle cx="' + f(x - 3 * s) + '" cy="' + f(gy - 14 * s) + '" r="' + f(1.7 * s) + '" fill="' + c + '"/>' +
         '<circle cx="' + f(x + 3.4 * s) + '" cy="' + f(gy - 11 * s) + '" r="' + f(1.7 * s) + '" fill="' + c + '"/>' +
         '<circle cx="' + f(x + 0.6 * s) + '" cy="' + f(gy - 18 * s) + '" r="' + f(1.7 * s) + '" fill="' + c + '"/>';
+      }
     }
     return shadow + '<g class="sway" style="transform-origin:' + f(x) + 'px ' + f(gy) + 'px;animation-delay:-' + delay + 's">' + inner + '</g>';
   }
@@ -188,6 +254,55 @@
     var hills = '<path d="M0 108 Q 180 74 380 100 T 760 96 T 980 104 V340 H0Z" fill="' + t.hill1 + '" opacity=".8"/>' +
       '<path d="M0 128 Q 240 100 480 122 T 980 124 V340 H0Z" fill="' + t.hill2 + '" opacity=".55"/>';
 
+
+    /* creatures, theme extras, fence and the garden cat */
+    var extras = '', r3 = seededRand(username + '|creatures');
+    if (themeName !== 'night' && themeName !== 'winter') {
+      for (i = 0; i < 3; i++) {
+        var bx = 120 + r3() * (W - 260), by = 130 + r3() * 90;
+        var bc = t.flower[Math.floor(r3() * t.flower.length)];
+        extras += '<g class="flutter" style="animation-delay:-' + f(r3() * 5) + 's">' +
+          '<ellipse cx="' + f(bx - 4.6) + '" cy="' + f(by) + '" rx="5" ry="3.4" fill="' + bc + '" transform="rotate(-28 ' + f(bx - 4.6) + ' ' + f(by) + ')"/>' +
+          '<ellipse cx="' + f(bx + 4.6) + '" cy="' + f(by) + '" rx="5" ry="3.4" fill="' + bc + '" transform="rotate(28 ' + f(bx + 4.6) + ' ' + f(by) + ')"/>' +
+          '<ellipse cx="' + f(bx) + '" cy="' + f(by + 1) + '" rx="1.5" ry="4" fill="' + t.ink + '"/></g>';
+      }
+      // a bee on its rounds
+      var ex = 200 + r3() * (W - 400), ey = 150 + r3() * 70;
+      extras += '<g class="flutter" style="animation-delay:-2s"><ellipse cx="' + f(ex) + '" cy="' + f(ey) + '" rx="5.4" ry="4" fill="#ffd166"/>' +
+        '<path d="M' + f(ex - 1.6) + ' ' + f(ey - 3.8) + ' v7.6 M' + f(ex + 1.8) + ' ' + f(ey - 3.4) + ' v6.8" stroke="#5b3a00" stroke-width="1.8"/>' +
+        '<ellipse cx="' + f(ex - 1) + '" cy="' + f(ey - 5.4) + '" rx="3.6" ry="2" fill="#ffffff" opacity=".8"/></g>';
+    }
+    if (themeName === 'sakura') for (i = 0; i < 22; i++)
+      extras += '<ellipse class="fall" cx="' + f(40 + r3() * (W - 80)) + '" cy="' + f(90 + r3() * 190) + '" rx="4.4" ry="2.6" fill="#ffb3c7" opacity=".85" style="animation-delay:-' + f(r3() * 9) + 's"/>';
+    if (themeName === 'ocean')
+      extras += '<path d="M28 296 q30 -12 60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t32 0 V308 H28Z" fill="#118ab2" opacity=".35"/>';
+    if (themeName === 'desert')
+      extras += '<g fill="#4c7a3a"><rect x="44" y="252" width="9" height="44" rx="4.5"/><rect x="32" y="264" width="7" height="20" rx="3.5"/><rect x="32" y="278" width="20" height="7" rx="3.5"/>' +
+        '<rect x="' + (W - 56) + '" y="258" width="8" height="38" rx="4"/><rect x="' + (W - 42) + '" y="268" width="6.4" height="17" rx="3.2"/><rect x="' + (W - 56) + '" y="280" width="18" height="6.4" rx="3.2"/></g>';
+    if (themeName === 'ink')
+      extras += '<path d="M28 150 L150 92 L250 138 L360 84 L470 132 L590 90 L700 136 L820 88 L952 140 V170 H28Z" fill="#8a9ba8" opacity=".28"/>';
+    if (themeName === 'candy') for (i = 0; i < 4; i++) {
+      var lx = 90 + i * 260 + r3() * 60;
+      extras += '<rect x="' + f(lx - 1.6) + '" y="262" width="3.2" height="36" rx="1.6" fill="#ffffff"/>' +
+        '<circle cx="' + f(lx) + '" cy="252" r="13" fill="' + t.flower[i % t.flower.length] + '"/>' +
+        '<path d="M' + f(lx) + ' ' + '252 m-7 0 a7 7 0 1 1 7 7 a4.4 4.4 0 1 0 -4.4 -4.4" stroke="#ffffff" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
+    }
+    // picket fence along the bottom of the plot
+    var fence = '<g fill="' + (themeName === 'night' ? '#46587a' : '#ffffff') + '" opacity=".9">';
+    for (var fx = 40; fx < W - 44; fx += 26)
+      fence += '<path d="M' + fx + ' 308 v-16 l4.4 -5 l4.4 5 v16Z"/>';
+    fence += '<rect x="36" y="296" width="' + (W - 72) + '" height="3.4" rx="1.7"/></g>';
+    // the garden cat, awake on a streak, napping otherwise
+    var catX = W - 74, catY = 308;
+    var cat = '<g><ellipse cx="' + catX + '" cy="' + (catY - 7) + '" rx="13" ry="8.6" fill="' + (themeName === 'night' ? '#f4f1de' : '#5b4a3a') + '"/>' +
+      '<circle cx="' + (catX - 10) + '" cy="' + (catY - 14) + '" r="7.4" fill="' + (themeName === 'night' ? '#f4f1de' : '#5b4a3a') + '"/>' +
+      '<path d="M' + (catX - 15.6) + ' ' + (catY - 19) + ' l1.8 -5.4 l4 3.8 M' + (catX - 8) + ' ' + (catY - 20.4) + ' l3.6 -4.2 l1.4 5.4" fill="' + (themeName === 'night' ? '#f4f1de' : '#5b4a3a') + '"/>' +
+      '<g class="tail" style="transform-origin:' + (catX + 11) + 'px ' + (catY - 6) + 'px"><path d="M' + (catX + 11) + ' ' + (catY - 6) + ' q12 -3 11 -14" stroke="' + (themeName === 'night' ? '#f4f1de' : '#5b4a3a') + '" stroke-width="3.6" fill="none" stroke-linecap="round"/></g>' +
+      (streak >= 3
+        ? '<circle cx="' + (catX - 12.4) + '" cy="' + (catY - 14.6) + '" r="1.15" fill="' + (themeName === 'night' ? '#22303c' : '#ffffff') + '"/><circle cx="' + (catX - 7.6) + '" cy="' + (catY - 14.6) + '" r="1.15" fill="' + (themeName === 'night' ? '#22303c' : '#ffffff') + '"/>'
+        : '<path d="M' + (catX - 13.8) + ' ' + (catY - 14.2) + ' q1.6 1.4 3.2 0 M' + (catX - 8.8) + ' ' + (catY - 14.2) + ' q1.6 1.4 3.2 0" stroke="' + (themeName === 'night' ? '#22303c' : '#ffffff') + '" stroke-width="1.2" fill="none" stroke-linecap="round"/>') +
+      '</g>';
+
     var font = "style=\"font-family:'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',system-ui,sans-serif\"";
 
     /* furrows + month/weekday labels */
@@ -225,15 +340,17 @@
       '.cloud{animation:drift 26s ease-in-out infinite alternate}@keyframes drift{from{transform:translateX(-14px)}to{transform:translateX(18px)}}' +
       '.firefly{animation:glow 3.4s ease-in-out infinite alternate}@keyframes glow{from{opacity:.15}to{opacity:.95}}' +
       '.snow{animation:fall 7s linear infinite}.fall{animation:fall 9s linear infinite}' +
+      '.flutter{animation:flutter 5.5s ease-in-out infinite alternate}@keyframes flutter{from{transform:translate(0,0) rotate(-4deg)}50%{transform:translate(16px,-12px) rotate(5deg)}to{transform:translate(34px,-2px) rotate(-3deg)}}' +
+      '.tail{animation:tail 2.8s ease-in-out infinite alternate}@keyframes tail{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}' +
       '@keyframes fall{from{transform:translateY(-16px)}to{transform:translateY(26px)}}' +
-      '@media (prefers-reduced-motion:reduce){.sway,.rays,.cloud,.firefly,.snow,.fall{animation:none}}' +
+      '@media (prefers-reduced-motion:reduce){.sway,.rays,.cloud,.firefly,.snow,.fall,.flutter,.tail{animation:none}}' +
       '</style>' +
       '<rect width="' + W + '" height="' + H + '" rx="24" fill="url(#sky)"/>' + deco + hills +
       sproutIcon +
       '<text x="60" y="48" font-size="25" font-weight="700" fill="' + t.ink + '" ' + font + '>' + esc(username) + ' 的贡献花园</text>' +
       '<text x="60" y="74" font-size="13.5" fill="' + t.muted + '" ' + font + '>过去一年 ' + total + ' 次贡献 · 活跃 ' + active + ' 天 · 开花 ' + flowers + ' 朵 · 当前连续 ' + streak + ' 天</text>' +
       '<rect x="28" y="92" width="' + (W - 56) + '" height="216" rx="18" fill="' + t.panel + '"/>' +
-      grid + cells +
+      grid + cells + extras + fence + cat +
       (streak >= 7
         ? '<g><rect x="' + (W - 196) + '" y="' + (H - 34) + '" width="160" height="24" rx="12" fill="' + t.sun + '"/>' +
           '<text x="' + (W - 116) + '" y="' + (H - 18) + '" font-size="12.5" font-weight="700" fill="#5b3a00" text-anchor="middle" ' + font + '>连续 ' + streak + ' 天 · 阳光正好</text></g>'

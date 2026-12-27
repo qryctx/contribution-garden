@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.3.0 — 2026-12-27
+- A more varied garden: roses, open tulips, lotus, bellflowers, mushrooms,
+  ferns, grass tufts, pine and blossom trees join the original species
+- Butterflies and a bee wander the garden; a cat naps by the picket fence
+  (and wakes up on a 3+ day streak)
+- Theme scenery: falling sakura petals, ocean waves, desert cacti,
+  candy lollipops, ink-wash mountains
+
 ## v1.2.0 — 2026-12-27
 - Community themes: anyone can add a style with one JSON file (docs/THEMES.md)
 - Five new themes: sakura, ocean, desert, candy, ink

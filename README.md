@@ -2,7 +2,9 @@
 
 **Turn your GitHub contribution graph into a living garden.**
 
-Busy days bloom. Quiet days rest. A truly prolific day grows into a tree.
+Busy days bloom — daisies, roses, sunflowers, lotus, lavender. Quiet days
+rest. A truly prolific day grows into a tree. Butterflies wander, a bee
+makes its rounds, and a cat naps by the picket fence.
 The garden is an animated SVG — plants sway, clouds drift, the sun slowly
 turns — and it lives right in your profile README, regrowing itself every day.
 
