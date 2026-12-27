@@ -154,3 +154,16 @@ Actions 生长，每天自动更新。
 ## 许可证
 
 [MIT](LICENSE)
+
+## 常见问题
+
+- **花园比贡献图空**——私有贡献需要带 `read:user` 的 PAT 通过 `token:` 传入；
+  默认 token 只能看到公开数据。
+- **workflow 没运行**——定时任务可能被 GitHub 延迟；另外检查
+  Settings → Actions → General → Workflow permissions 是否为「Read and write」。
+  先在 Actions 页手动运行一次验证。
+- **README 还是昨天的花园**——GitHub 图片缓存可能滞后几分钟。
+- **workflow 推送被拒**——示例 workflow 已包含 rebase，确认复制的是最新版。
+
+架构说明：[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) ·
+性能：[docs/PERFORMANCE.md](docs/PERFORMANCE.md)

@@ -32,15 +32,29 @@ const query = `
     }
   }`;
 
-const res = await fetch('https://api.github.com/graphql', {
-  method: 'POST',
-  headers: {
-    Authorization: `Bearer ${token}`,
-    'Content-Type': 'application/json',
-    'User-Agent': 'contribution-garden',
-  },
-  body: JSON.stringify({ query, variables: { login: username } }),
-});
+// One GraphQL request, retried on transient failures so a flaky morning
+// doesn't leave yesterday's garden up.
+let res;
+for (let attempt = 1; attempt <= 3; attempt++) {
+  try {
+    res = await fetch('https://api.github.com/graphql', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+        'User-Agent': 'contribution-garden',
+      },
+      body: JSON.stringify({ query, variables: { login: username } }),
+      signal: AbortSignal.timeout(15000),
+    });
+    if (res.ok || res.status < 500) break;
+    console.warn(`GitHub GraphQL ${res.status}, retrying (${attempt}/3)…`);
+  } catch (e) {
+    if (attempt === 3) { console.error(`Network error talking to GitHub: ${e.message}`); process.exit(1); }
+    console.warn(`Network hiccup (${e.message}), retrying (${attempt}/3)…`);
+  }
+  await new Promise(r => setTimeout(r, attempt * 2000));
+}
 
 if (!res.ok) {
   console.error(`GitHub GraphQL request failed: ${res.status} ${await res.text()}`);

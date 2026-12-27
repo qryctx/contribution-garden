@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.10.0 — 2026-12-27
+- Reliability: GraphQL request retried with backoff and timeout
+- Example workflow: concurrency guard, rebase-before-push, dark twin on
+- docs/ARCHITECTURE.md explaining every tooling choice; troubleshooting FAQ
+
 ## v1.9.0 — 2026-12-27
 - Performance deep-dive (docs/PERFORMANCE.md): shadows only under blooms,
   will-change compositing for column sway. Typical garden 140KB → 121KB

@@ -1,12 +1,15 @@
 # Copy this file to .github/workflows/garden.yml in your profile repository
-# (your-username/your-username), then add ![My contribution garden](garden.svg)
-# to your profile README.
+# (your-username/your-username), then add the <picture> snippet from the
+# README to your profile README. Run it once manually from the Actions tab.
 name: Contribution Garden
 on:
   schedule: [{ cron: "17 3 * * *" }]
   workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: contribution-garden
+  cancel-in-progress: false
 jobs:
   garden:
     runs-on: ubuntu-latest
@@ -14,10 +17,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: qryctx/contribution-garden@v1
         with:
-          theme: spring
+          theme: auto
+          dark-output: garden-dark.svg
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add garden.svg
+          git add garden.svg garden-dark.svg
           git commit -m "🌱 garden update" || exit 0
+          git pull --rebase origin main || true
           git push

@@ -168,3 +168,18 @@ New themes, flower species and seasonal touches are very welcome — see
 ## License
 
 [MIT](LICENSE)
+
+## Troubleshooting
+
+- **Garden looks emptier than my graph** — private contributions need a PAT
+  with `read:user` passed as `token:`; the default token sees public data only.
+- **Workflow didn't run** — scheduled runs can be delayed by GitHub; also
+  check Settings → Actions → General → Workflow permissions is set to
+  "Read and write". Run it manually once from the Actions tab to verify.
+- **README shows yesterday's garden** — GitHub's image cache can lag a few
+  minutes after the daily commit.
+- **Push rejected in the workflow** — the example workflow rebases before
+  pushing; make sure you copied the latest version.
+
+Architecture rationale: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) ·
+Performance: [docs/PERFORMANCE.md](docs/PERFORMANCE.md)
