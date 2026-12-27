@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.8.0 — 2026-12-27
+- The garden cat grows with your contributions, wears a scarf in winter,
+  a flower after 30 blooms and a crown on a 30-day streak
+- Achievement badges: first bloom, first tree, streaks, 100/500 contributions
+- Social share card (OG image) for the generator page
+
 ## v1.7.0 — 2026-12-27
 - Holiday editions: theme:auto dresses up for Lunar New Year, Mid-Autumn,
   Christmas, New Year, Halloween and Valentine's (lanterns, fireworks,

@@ -333,8 +333,8 @@
     var gy0 = 118, rowH = 26;
     var rnd = seededRand(username + '|' + themeName);
 
-    var total = 0, active = 0, flowers = 0, i, d;
-    for (i = 0; i < days.length; i++) { d = days[i]; total += d.count || 0; if (d.level > 0) active++; if (d.level >= 3) flowers++; }
+    var total = 0, active = 0, flowers = 0, trees = 0, i, d;
+    for (i = 0; i < days.length; i++) { d = days[i]; total += d.count || 0; if (d.level > 0) active++; if (d.level >= 3) flowers++; if (d.level >= 5) trees++; }
     var streak = 0;
     for (i = days.length - 1; i >= 0; i--) { if (days[i].level > 0) streak++; else if (i < days.length - 1) break; }
 
@@ -494,13 +494,22 @@
     fence += '<rect x="36" y="296" width="' + (W - 72) + '" height="3.4" rx="1.7"/></g>';
     // the garden cat, awake on a streak, napping otherwise
     var catX = W - 74, catY = 308;
-    var cat = '<g><ellipse cx="' + catX + '" cy="' + (catY - 7) + '" rx="13" ry="8.6" fill="' + (themeName === 'night' ? '#f4f1de' : '#5b4a3a') + '"/>' +
+    var catScale = total < 100 ? 0.78 : (total >= 500 ? 1.16 : 1);
+    var cat = '<g transform="translate(' + catX + ' ' + catY + ') scale(' + catScale + ') translate(' + (-catX) + ' ' + (-catY) + ')"><ellipse cx="' + catX + '" cy="' + (catY - 7) + '" rx="13" ry="8.6" fill="' + (themeName === 'night' ? '#f4f1de' : '#5b4a3a') + '"/>' +
       '<circle cx="' + (catX - 10) + '" cy="' + (catY - 14) + '" r="7.4" fill="' + (themeName === 'night' ? '#f4f1de' : '#5b4a3a') + '"/>' +
       '<path d="M' + (catX - 15.6) + ' ' + (catY - 19) + ' l1.8 -5.4 l4 3.8 M' + (catX - 8) + ' ' + (catY - 20.4) + ' l3.6 -4.2 l1.4 5.4" fill="' + (themeName === 'night' ? '#f4f1de' : '#5b4a3a') + '"/>' +
       '<g class="tail" style="transform-origin:' + (catX + 11) + 'px ' + (catY - 6) + 'px"><path d="M' + (catX + 11) + ' ' + (catY - 6) + ' q12 -3 11 -14" stroke="' + (themeName === 'night' ? '#f4f1de' : '#5b4a3a') + '" stroke-width="3.6" fill="none" stroke-linecap="round"/></g>' +
       (streak >= 3
         ? '<circle cx="' + (catX - 12.4) + '" cy="' + (catY - 14.6) + '" r="1.15" fill="' + (themeName === 'night' ? '#22303c' : '#ffffff') + '"/><circle cx="' + (catX - 7.6) + '" cy="' + (catY - 14.6) + '" r="1.15" fill="' + (themeName === 'night' ? '#22303c' : '#ffffff') + '"/>'
         : '<path d="M' + (catX - 13.8) + ' ' + (catY - 14.2) + ' q1.6 1.4 3.2 0 M' + (catX - 8.8) + ' ' + (catY - 14.2) + ' q1.6 1.4 3.2 0" stroke="' + (themeName === 'night' ? '#22303c' : '#ffffff') + '" stroke-width="1.2" fill="none" stroke-linecap="round"/>') +
+      (['winter', 'christmas', 'lunar'].indexOf(themeName) >= 0
+        ? '<rect x="' + (catX - 17) + '" y="' + (catY - 10) + '" width="15" height="5" rx="2.5" fill="#d62839"/><rect x="' + (catX - 6) + '" y="' + (catY - 6) + '" width="5" height="10" rx="2" fill="#bc4749"/>'
+        : '') +
+      (streak >= 30
+        ? '<path d="M' + (catX - 16) + ' ' + (catY - 20) + ' l2 -6 l4 4 l3 -6 l3 6 l4 -4 l2 6Z" fill="#ffd166"/>'
+        : (flowers >= 30
+          ? '<circle cx="' + (catX - 15) + '" cy="' + (catY - 20) + '" r="3.2" fill="' + t.flower[1] + '"/><circle cx="' + (catX - 15) + '" cy="' + (catY - 20) + '" r="1.3" fill="' + t.center + '"/>'
+          : '')) +
       '</g>';
 
 
@@ -538,6 +547,21 @@
     var sproutIcon = '<g transform="translate(30,26)"><path d="M8 22 V10" stroke="' + t.stem + '" stroke-width="2.6" stroke-linecap="round"/>' +
       '<path d="M8 12 Q0 12 -1 4 Q7 4 8 12Z" fill="' + t.leaf + '"/>' +
       '<path d="M8 10 Q8 1 16 0 Q16 9 8 10Z" fill="' + t.leafDark + '"/></g>';
+
+    /* achievement badges */
+    var badgeDefs = [];
+    if (flowers > 0) badgeDefs.push(['🌸', lang === 'en' ? 'First bloom' : '首次开花']);
+    if (trees > 0) badgeDefs.push(['🌳', lang === 'en' ? 'First tree (20+ in a day)' : '第一棵树（单日 20+）']);
+    if (streak >= 7) badgeDefs.push(['🔥', lang === 'en' ? '7-day streak' : '连续 7 天']);
+    if (streak >= 30) badgeDefs.push(['👑', lang === 'en' ? '30-day streak' : '连续 30 天']);
+    if (total >= 100) badgeDefs.push(['💯', lang === 'en' ? '100 contributions' : '100 次贡献']);
+    if (total >= 500) badgeDefs.push(['🚀', lang === 'en' ? '500 contributions' : '500 次贡献']);
+    var badges = badgeDefs.map(function (b, bi) {
+      var bx3 = W - 44 - bi * 34;
+      return '<g><title>' + b[1] + '</title><circle cx="' + bx3 + '" cy="326" r="13" fill="' + t.panel + '" stroke="' + t.muted + '" stroke-opacity=".35"/>' +
+        '<text x="' + bx3 + '" y="331" font-size="13" text-anchor="middle">' + b[0] + '</text></g>';
+    }).join('');
+
     return '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + esc(username) + L.aria + '"><title>' + esc(username) + L.aria + '</title>' +
       '<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + t.sky[0] + '"/><stop offset="1" stop-color="' + t.sky[1] + '"/></linearGradient></defs>' +
       '<style>text{font-family:\'PingFang SC\',\'Microsoft YaHei\',\'Noto Sans CJK SC\',system-ui,sans-serif}' +
@@ -557,7 +581,7 @@
       '<text x="60" y="48" font-size="25" font-weight="700" fill="' + t.ink + '" ' + '>' + esc(username) + (L.titles[options.type] || L.titles.flower) + '</text>' +
       '<text x="60" y="74" font-size="13.5" fill="' + t.muted + '" ' + '>' + L.stats(total, active, flowers, streak) + '</text>' +
       '<rect x="28" y="92" width="' + (W - 56) + '" height="216" rx="18" fill="' + t.panel + '"/>' +
-      grid + cells + extras + fence + cat +
+      grid + cells + extras + fence + cat + badges +
       (streak >= 7
         ? '<g><rect x="' + (W - 196) + '" y="' + (H - 34) + '" width="160" height="24" rx="12" fill="' + t.sun + '"/>' +
           '<text x="' + (W - 116) + '" y="' + (H - 18) + '" font-size="12.5" font-weight="700" fill="#5b3a00" text-anchor="middle" ' + '>' + L.badge(streak) + '</text></g>'
