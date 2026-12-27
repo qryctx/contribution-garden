@@ -1,0 +1,31 @@
+{
+  "id": "desert",
+  "name": "Desert 沙漠绿洲",
+  "author": "qryctx",
+  "description": "Warm dunes and oasis green",
+  "palette": {
+    "sky": [
+      "#fff3e0",
+      "#ffe8cc"
+    ],
+    "hill1": "#f2cc8f",
+    "hill2": "#e0ac69",
+    "soil": "#eecfa5",
+    "furrow": "#dbb57e",
+    "leaf": "#6a994e",
+    "leafDark": "#4c7a3a",
+    "stem": "#5c8a45",
+    "flower": [
+      "#e76f51",
+      "#f4a261",
+      "#e9c46a",
+      "#bc4749",
+      "#ff9770"
+    ],
+    "center": "#ffe8b3",
+    "sun": "#f4842c",
+    "ink": "#432818",
+    "muted": "#96755a",
+    "panel": "rgba(255,255,255,.45)"
+  }
+}

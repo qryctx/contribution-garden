@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.2.0 — 2026-12-27
+- Community themes: anyone can add a style with one JSON file (docs/THEMES.md)
+- Five new themes: sakura, ocean, desert, candy, ink
+- Theme-request and bug-report issue templates, PR template
+- Preview script for theme authors
+
 ## v1.1.0 — 2026-12-27
 - `theme: auto` — the garden follows the real seasons
 - Primary programming language tints the accent flowers (shown in the footer)

@@ -1,0 +1,31 @@
+{
+  "id": "sakura",
+  "name": "Sakura 樱花",
+  "author": "qryctx",
+  "description": "Soft pink cherry-blossom garden",
+  "palette": {
+    "sky": [
+      "#fff0f5",
+      "#ffe3ec"
+    ],
+    "hill1": "#f9c5d5",
+    "hill2": "#f4a9c0",
+    "soil": "#f7e3d3",
+    "furrow": "#ecc9b0",
+    "leaf": "#7fb069",
+    "leafDark": "#588157",
+    "stem": "#6a994e",
+    "flower": [
+      "#ff8fab",
+      "#ffc2d1",
+      "#ff5d8f",
+      "#ffe5ec",
+      "#fb6f92"
+    ],
+    "center": "#fff7d6",
+    "sun": "#ffb3c7",
+    "ink": "#4a2432",
+    "muted": "#9a6b7a",
+    "panel": "rgba(255,255,255,.55)"
+  }
+}

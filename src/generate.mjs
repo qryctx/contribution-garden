@@ -73,6 +73,19 @@ for (const repo of json.data.user.repositories?.nodes ?? []) {
 const topLang = [...langCounts.entries()].sort((a, b) => b[1].count - a[1].count)[0];
 const options = topLang ? { accent: topLang[1].color || undefined, language: topLang[0] } : {};
 
+// Community themes live in themes/<id>.json (see docs/THEMES.md).
+const { THEMES } = require('./garden.cjs');
+if (theme !== 'auto' && !THEMES[theme]) {
+  try {
+    const { readFileSync } = await import('node:fs');
+    const community = JSON.parse(readFileSync(new URL(`../themes/${theme}.json`, import.meta.url), 'utf8'));
+    options.palette = community.palette;
+    console.log(`Using community theme "${community.name}" by ${community.author}`);
+  } catch {
+    console.warn(`Theme "${theme}" not found, falling back to spring.`);
+  }
+}
+
 const svg = renderGardenSVG(days, username, theme, 'GitHub contributions', options);
 mkdirSync(dirname(output) || '.', { recursive: true });
 writeFileSync(output, svg);

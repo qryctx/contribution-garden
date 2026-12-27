@@ -77,12 +77,22 @@ Your primary programming language tints the accent flowers — a JavaScript
 dev gets yellow blooms, a Rust dev gets orange ones. A 7+ day streak earns
 a sunshine badge, and today is circled so you can spot it at a glance.
 
+## Community themes 🎨
+
+Beyond the five seasonal themes, the community grows new styles:
+**sakura** 🌸, **ocean** 🌊, **desert** 🏜️, **candy** 🍬 and **ink** 🖋️
+(Chinese ink-wash) are ready to use — just set `theme: sakura` etc.
+
+Want your own style in everyone's README? A theme is a single JSON palette
+file. See the [theme gallery & 5-minute guide](docs/THEMES.md) — your name
+stays on your theme forever.
+
 ## Options
 
 | Input | Default | Description |
 |---|---|---|
 | `username` | repository owner | Whose garden to grow |
-| `theme` | `spring` | `auto` (follows the season) / `spring` / `summer` / `autumn` / `winter` / `night` |
+| `theme` | `spring` | `auto` (follows the season), a built-in theme, or any [community theme](docs/THEMES.md) id |
 | `output` | `garden.svg` | Where to write the SVG |
 | `token` | `${{ github.token }}` | Token for reading the contribution calendar |
 

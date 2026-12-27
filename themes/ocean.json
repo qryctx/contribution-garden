@@ -1,0 +1,31 @@
+{
+  "id": "ocean",
+  "name": "Ocean 海洋",
+  "author": "qryctx",
+  "description": "Seaside garden with coral flowers",
+  "palette": {
+    "sky": [
+      "#e0f7fa",
+      "#e8f6f3"
+    ],
+    "hill1": "#a8dadc",
+    "hill2": "#7fc8bc",
+    "soil": "#f1e4c3",
+    "furrow": "#e0cc9c",
+    "leaf": "#2a9d8f",
+    "leafDark": "#1d7268",
+    "stem": "#238276",
+    "flower": [
+      "#ff9770",
+      "#ffd166",
+      "#ef476f",
+      "#06d6a0",
+      "#118ab2"
+    ],
+    "center": "#fff3c4",
+    "sun": "#ffd166",
+    "ink": "#123c40",
+    "muted": "#5b7f83",
+    "panel": "rgba(255,255,255,.5)"
+  }
+}

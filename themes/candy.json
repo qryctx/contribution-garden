@@ -1,0 +1,31 @@
+{
+  "id": "candy",
+  "name": "Candy 糖果",
+  "author": "qryctx",
+  "description": "Bright candy-pop colors",
+  "palette": {
+    "sky": [
+      "#fdf4ff",
+      "#e0f2fe"
+    ],
+    "hill1": "#fbcfe8",
+    "hill2": "#f9a8d4",
+    "soil": "#fde68a",
+    "furrow": "#f5c86e",
+    "leaf": "#34d399",
+    "leafDark": "#059669",
+    "stem": "#10b981",
+    "flower": [
+      "#ec4899",
+      "#8b5cf6",
+      "#06b6d4",
+      "#f59e0b",
+      "#ef4444"
+    ],
+    "center": "#ffffff",
+    "sun": "#fbbf24",
+    "ink": "#3b0764",
+    "muted": "#8b7aa8",
+    "panel": "rgba(255,255,255,.55)"
+  }
+}

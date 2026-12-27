@@ -1,0 +1,24 @@
+name: 🎨 Theme request
+description: Ask the community to grow a new garden style
+title: "[theme] "
+labels: [theme-request]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Theme name
+      placeholder: e.g. Lavender field, Cyberpunk, Forest cabin
+    validations:
+      required: true
+  - type: textarea
+    id: mood
+    attributes:
+      label: Mood & colors
+      description: Describe the feeling and palette you imagine. Links to inspiration help!
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: Special flowers, weather, day/night variant…

@@ -1,0 +1,31 @@
+{
+  "id": "ink",
+  "name": "Ink 水墨",
+  "author": "qryctx",
+  "description": "Chinese ink-wash inspired, cinnabar sun",
+  "palette": {
+    "sky": [
+      "#f7f3ea",
+      "#efe9da"
+    ],
+    "hill1": "#d8d2c0",
+    "hill2": "#b8b09a",
+    "soil": "#e8e0cc",
+    "furrow": "#d3c8ab",
+    "leaf": "#4a5568",
+    "leafDark": "#2d3748",
+    "stem": "#3c4656",
+    "flower": [
+      "#c0392b",
+      "#2d3748",
+      "#8a7d5c",
+      "#5b7a8c",
+      "#a63d40"
+    ],
+    "center": "#f7f3ea",
+    "sun": "#c0392b",
+    "ink": "#26221a",
+    "muted": "#7a7260",
+    "panel": "rgba(255,255,255,.5)"
+  }
+}

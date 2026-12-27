@@ -19,7 +19,23 @@
       flower: ['#a8dadc', '#ffb4a2', '#cdb4db', '#f1fa8c', '#ff8fab'], center: '#ffffff', sun: '#ffd6a5', ink: '#22303c', muted: '#6d8296', panel: 'rgba(255,255,255,.65)' },
     night: { sky: ['#16213e', '#2c3e63'], hill1: '#24365c', hill2: '#1b2a49', soil: '#2e3d5c', furrow: '#253350',
       leaf: '#8ac926', leafDark: '#5c9415', stem: '#6ab04c',
-      flower: ['#ffca3a', '#ff8fab', '#c3a6f5', '#8ecae6', '#ffb703'], center: '#fff3c4', sun: '#f4f1de', ink: '#f4f1de', muted: '#b9c6e2', panel: 'rgba(255,255,255,.07)' }
+      flower: ['#ffca3a', '#ff8fab', '#c3a6f5', '#8ecae6', '#ffb703'], center: '#fff3c4', sun: '#f4f1de', ink: '#f4f1de', muted: '#b9c6e2', panel: 'rgba(255,255,255,.07)' },
+    /* Community themes — add yours in themes/<name>.json, see docs/THEMES.md */
+    sakura: { sky: ['#fff0f5', '#ffe3ec'], hill1: '#f9c5d5', hill2: '#f4a9c0', soil: '#f7e3d3', furrow: '#ecc9b0',
+      leaf: '#7fb069', leafDark: '#588157', stem: '#6a994e',
+      flower: ['#ff8fab', '#ffc2d1', '#ff5d8f', '#ffe5ec', '#fb6f92'], center: '#fff7d6', sun: '#ffb3c7', ink: '#4a2432', muted: '#9a6b7a', panel: 'rgba(255,255,255,.55)' },
+    ocean: { sky: ['#e0f7fa', '#e8f6f3'], hill1: '#a8dadc', hill2: '#7fc8bc', soil: '#f1e4c3', furrow: '#e0cc9c',
+      leaf: '#2a9d8f', leafDark: '#1d7268', stem: '#238276',
+      flower: ['#ff9770', '#ffd166', '#ef476f', '#06d6a0', '#118ab2'], center: '#fff3c4', sun: '#ffd166', ink: '#123c40', muted: '#5b7f83', panel: 'rgba(255,255,255,.5)' },
+    desert: { sky: ['#fff3e0', '#ffe8cc'], hill1: '#f2cc8f', hill2: '#e0ac69', soil: '#eecfa5', furrow: '#dbb57e',
+      leaf: '#6a994e', leafDark: '#4c7a3a', stem: '#5c8a45',
+      flower: ['#e76f51', '#f4a261', '#e9c46a', '#bc4749', '#ff9770'], center: '#ffe8b3', sun: '#f4842c', ink: '#432818', muted: '#96755a', panel: 'rgba(255,255,255,.45)' },
+    candy: { sky: ['#fdf4ff', '#e0f2fe'], hill1: '#fbcfe8', hill2: '#f9a8d4', soil: '#fde68a', furrow: '#f5c86e',
+      leaf: '#34d399', leafDark: '#059669', stem: '#10b981',
+      flower: ['#ec4899', '#8b5cf6', '#06b6d4', '#f59e0b', '#ef4444'], center: '#ffffff', sun: '#fbbf24', ink: '#3b0764', muted: '#8b7aa8', panel: 'rgba(255,255,255,.55)' },
+    ink: { sky: ['#f7f3ea', '#efe9da'], hill1: '#d8d2c0', hill2: '#b8b09a', soil: '#e8e0cc', furrow: '#d3c8ab',
+      leaf: '#4a5568', leafDark: '#2d3748', stem: '#3c4656',
+      flower: ['#c0392b', '#2d3748', '#8a7d5c', '#5b7a8c', '#a63d40'], center: '#f7f3ea', sun: '#c0392b', ink: '#26221a', muted: '#7a7260', panel: 'rgba(255,255,255,.5)' }
   };
 
   function seededRand(seed) {
@@ -125,7 +141,7 @@
   function renderGardenSVG(days, username, themeName, sourceLabel, options) {
     options = options || {};
     themeName = resolveTheme(themeName, options.now);
-    var base = THEMES[themeName];
+    var base = options.palette || THEMES[themeName]; // community theme JSON
     var t = Object.assign({}, base, { flower: base.flower.slice() });
     if (options.accent) t.flower[0] = options.accent; // primary-language flower color
     var W = 980, H = 340;
@@ -175,7 +191,7 @@
     var font = "style=\"font-family:'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',system-ui,sans-serif\"";
 
     /* furrows + month/weekday labels */
-    var grid = '', months = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'], lastMonth = -1;
+    var grid = '', months = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'], lastMonth = -1, lastLabelCol = -10;
     for (var row = 0; row < 7; row++) {
       var y = gy0 + row * rowH + 14;
       grid += '<line x1="' + gx + '" y1="' + f(y + 3) + '" x2="' + (gx + gw) + '" y2="' + f(y + 3) + '" stroke="' + t.furrow + '" stroke-width="5" stroke-linecap="round" opacity=".55"/>';
@@ -189,7 +205,7 @@
       var x = gx + col * cw + cw / 2, gy = gy0 + row * rowH + 14;
       if (row === 0) {
         var m = parseInt(day.date.slice(5, 7), 10) - 1;
-        if (m !== lastMonth) { lastMonth = m; grid += '<text x="' + f(gx + col * cw) + '" y="' + (gy0 - 8) + '" font-size="11" fill="' + t.muted + '" ' + font + '>' + months[m] + '</text>'; }
+        if (m !== lastMonth) { lastMonth = m; if (col - lastLabelCol >= 3) { lastLabelCol = col; grid += '<text x="' + f(gx + col * cw) + '" y="' + (gy0 - 8) + '" font-size="11" fill="' + t.muted + '" ' + font + '>' + months[m] + '</text>'; } }
       }
       var isToday = idx === days.length - 1;
       cells += '<g><title>' + esc(day.date) + (isToday ? ' (today)' : '') + ' · ' + (day.count || 0) + ' contributions</title>' +

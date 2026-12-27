@@ -51,3 +51,16 @@ test('today is marked and long streaks get a badge', () => {
   assert.ok(svg.includes('(today)'));
   assert.ok(svg.includes('阳光正好'));
 });
+
+test('community themes render and theme files are valid', async () => {
+  const { readdirSync, readFileSync } = await import('node:fs');
+  for (const file of readdirSync(new URL('../themes/', import.meta.url))) {
+    const theme = JSON.parse(readFileSync(new URL(`../themes/${file}`, import.meta.url), 'utf8'));
+    assert.ok(theme.id && theme.name && theme.author, file);
+    const svg = G.renderGardenSVG(G.demoDays('octocat'), 'octocat', theme.id, 's', { palette: theme.palette });
+    assert.ok(svg.startsWith('<svg'), file);
+  }
+  for (const id of ['sakura', 'ocean', 'desert', 'candy', 'ink']) {
+    assert.ok(G.THEMES[id], id);
+  }
+});
