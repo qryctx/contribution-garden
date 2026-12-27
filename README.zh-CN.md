@@ -1,0 +1,104 @@
+# 🌱 贡献花园 Contribution Garden
+
+**把你的 GitHub 贡献图变成一片会生长的花园。**
+
+忙碌的日子开花，安静的日子土地休眠，高产的一天长成一棵大树。
+花园是一张会动的 SVG——植物轻轻摇晃、云朵漂移、太阳缓缓转动——
+就住在你的 GitHub 主页 README 里，每天自己重新生长。
+
+![贡献花园 · 春日主题](docs/demo-spring.svg)
+
+*上图为示例数据，你的花园会从真实贡献中生长。*
+
+[English](README.md) · [在线生成器](https://qryctx.github.io/contribution-garden/)
+
+## 生长规则
+
+| 贡献 | 花园里 |
+|---|---|
+| 无 | 休眠的土地 |
+| 少量 | 一株嫩芽 |
+| 中等 | 绿叶 |
+| 活跃 | 一朵郁金香 |
+| 高产 | 雏菊、向日葵或薰衣草盛开 |
+| 单日 20+ | 一棵大树 🌳 |
+
+连续提交 3 天以上，太阳就会出来。断更不会受罚，土地只是安静休眠，
+温和地提醒你回来浇水。
+
+## 快速开始（2 分钟）
+
+1. 在你的**主页仓库**（`你的用户名/你的用户名`）里添加
+   `.github/workflows/garden.yml`：
+
+   ```yaml
+   name: Contribution Garden
+   on:
+     schedule: [{ cron: "17 3 * * *" }]
+     workflow_dispatch:
+   permissions:
+     contents: write
+   jobs:
+     garden:
+       runs-on: ubuntu-latest
+       steps:
+         - uses: actions/checkout@v4
+         - uses: qryctx/contribution-garden@v1
+           with:
+             theme: spring   # spring | summer | autumn | winter | night
+         - run: |
+             git config user.name "github-actions[bot]"
+             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+             git add garden.svg
+             git commit -m "🌱 garden update" || exit 0
+             git push
+   ```
+
+2. 在 **Actions** 页手动运行一次（或等每天定时自动运行）。
+3. 在主页 README 里加一行：
+
+   ```markdown
+   ![我的贡献花园](garden.svg)
+   ```
+
+完成。不需要服务器、不需要注册——花园在你自己的仓库里用 GitHub
+Actions 生长，每天自动更新。
+
+## 主题
+
+春 🌸 / 夏 🌻 / 秋 🍂 / 冬 ❄️ / 夜 🌙，夜里有月亮、星星和萤火虫，
+冬天会飘雪，秋天会落叶。
+
+## 选项
+
+| 输入 | 默认 | 说明 |
+|---|---|---|
+| `username` | 仓库所有者 | 为谁种花园 |
+| `theme` | `spring` | `spring` / `summer` / `autumn` / `winter` / `night` |
+| `output` | `garden.svg` | SVG 输出路径 |
+| `token` | `${{ github.token }}` | 读取贡献日历的 token |
+
+> 说明：默认 token 可读取公开贡献。如果主页贡献图很满但花园是空的
+> （私有贡献），请传入带 `read:user` 权限的个人 token。
+
+## 不安装先体验
+
+打开[在线生成器](https://qryctx.github.io/contribution-garden/)，
+输入任意 GitHub 用户名，选主题，下载 SVG/PNG 或复制 README 代码。
+
+## 实现原理
+
+- `src/garden.cjs`：零依赖渲染器，输入贡献数据，输出动画 SVG；
+  网页生成器和 Action 共用同一套代码。
+- `src/generate.mjs`：通过 GitHub GraphQL API 读取贡献日历并写出 SVG。
+- 动画是 SVG 内部的纯 CSS，在 GitHub README 里也能播放，
+  并尊重 `prefers-reduced-motion`。
+
+## 参与贡献
+
+欢迎新主题、新花种和季节细节，见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+一个主题只是 `src/garden.cjs` 里的一组配色。
+
+## 许可证
+
+[MIT](LICENSE)

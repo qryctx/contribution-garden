@@ -1,0 +1,64 @@
+#!/usr/bin/env node
+/* Contribution Garden generator — runs inside GitHub Actions.
+   Reads the contribution calendar via GraphQL and writes an animated SVG. */
+import { createRequire } from 'node:module';
+import { writeFileSync, mkdirSync } from 'node:fs';
+import { dirname } from 'node:path';
+
+const require = createRequire(import.meta.url);
+const { renderGardenSVG } = require('./garden.cjs');
+
+const username = process.env.INPUT_USERNAME || process.env.GITHUB_REPOSITORY_OWNER;
+const theme = process.env.INPUT_THEME || 'spring';
+const output = process.env.INPUT_OUTPUT || 'garden.svg';
+const token = process.env.INPUT_TOKEN || process.env.GITHUB_TOKEN;
+
+if (!username) { console.error('Missing username input.'); process.exit(1); }
+if (!token) { console.error('Missing token. Pass `token: ${{ github.token }}` (the default) or a PAT.'); process.exit(1); }
+
+const query = `
+  query($login: String!) {
+    user(login: $login) {
+      contributionsCollection {
+        contributionCalendar {
+          weeks {
+            contributionDays { date contributionCount contributionLevel }
+          }
+        }
+      }
+    }
+  }`;
+
+const res = await fetch('https://api.github.com/graphql', {
+  method: 'POST',
+  headers: {
+    Authorization: `Bearer ${token}`,
+    'Content-Type': 'application/json',
+    'User-Agent': 'contribution-garden',
+  },
+  body: JSON.stringify({ query, variables: { login: username } }),
+});
+
+if (!res.ok) {
+  console.error(`GitHub GraphQL request failed: ${res.status} ${await res.text()}`);
+  process.exit(1);
+}
+const json = await res.json();
+if (json.errors?.length) {
+  console.error('GitHub GraphQL errors:', JSON.stringify(json.errors));
+  process.exit(1);
+}
+
+const LEVEL = { NONE: 0, FIRST_QUARTILE: 1, SECOND_QUARTILE: 2, THIRD_QUARTILE: 3, FOURTH_QUARTILE: 4 };
+const weeks = json.data.user.contributionsCollection.contributionCalendar.weeks;
+const days = weeks.flatMap(w => w.contributionDays).map(d => ({
+  date: d.date,
+  count: d.contributionCount,
+  // A truly prolific day grows into a tree.
+  level: d.contributionCount >= 20 ? 5 : (LEVEL[d.contributionLevel] ?? 0),
+}));
+
+const svg = renderGardenSVG(days, username, theme, 'GitHub contributions');
+mkdirSync(dirname(output) || '.', { recursive: true });
+writeFileSync(output, svg);
+console.log(`🌱 Wrote ${output} for ${username} (${days.length} days, theme=${theme})`);

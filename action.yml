@@ -1,0 +1,36 @@
+name: Contribution Garden
+description: Turn your GitHub contribution graph into a living, animated garden SVG for your profile README.
+author: qryctx
+branding:
+  icon: sun
+  color: green
+
+inputs:
+  username:
+    description: GitHub username whose garden to grow (defaults to the repository owner)
+    required: false
+    default: ${{ github.repository_owner }}
+  theme:
+    description: "Garden theme: spring, summer, autumn, winter or night"
+    required: false
+    default: spring
+  output:
+    description: Path of the SVG file to write
+    required: false
+    default: garden.svg
+  token:
+    description: Token used to read the contribution calendar
+    required: false
+    default: ${{ github.token }}
+
+runs:
+  using: composite
+  steps:
+    - name: Grow the garden
+      shell: bash
+      env:
+        INPUT_USERNAME: ${{ inputs.username }}
+        INPUT_THEME: ${{ inputs.theme }}
+        INPUT_OUTPUT: ${{ inputs.output }}
+        INPUT_TOKEN: ${{ inputs.token }}
+      run: node "${{ github.action_path }}/src/generate.mjs"

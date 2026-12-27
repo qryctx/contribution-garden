@@ -1,0 +1,10 @@
+{
+  "name": "contribution-garden",
+  "version": "1.0.0",
+  "description": "Turn your GitHub contribution graph into a living, animated garden SVG.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test/garden.test.mjs"
+  },
+  "engines": { "node": ">=18" }
+}

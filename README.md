@@ -1,0 +1,111 @@
+# 🌱 Contribution Garden
+
+**Turn your GitHub contribution graph into a living garden.**
+
+Busy days bloom. Quiet days rest. A truly prolific day grows into a tree.
+The garden is an animated SVG — plants sway, clouds drift, the sun slowly
+turns — and it lives right in your profile README, regrowing itself every day.
+
+![Contribution Garden — spring theme](docs/demo-spring.svg)
+
+*Demo garden above uses sample data. Yours grows from your real contributions.*
+
+[简体中文](README.zh-CN.md) · [Live generator](https://qryctx.github.io/contribution-garden/)
+
+## How it grows
+
+| Contributions | In the garden |
+|---|---|
+| none | resting soil |
+| a few | a sprout |
+| some | green leaves |
+| active | a tulip |
+| prolific | daisy, sunflower or lavender in full bloom |
+| 20+ in a day | a tree 🌳 |
+
+Keep a streak of 3+ days and the sun comes out. Take a break and the land
+simply rests — no punishment, just a gentle reminder to come back and water it.
+
+## Quick start (2 minutes)
+
+1. In your **profile repository** (`your-username/your-username`), add this
+   workflow as `.github/workflows/garden.yml`:
+
+   ```yaml
+   name: Contribution Garden
+   on:
+     schedule: [{ cron: "17 3 * * *" }]
+     workflow_dispatch:
+   permissions:
+     contents: write
+   jobs:
+     garden:
+       runs-on: ubuntu-latest
+       steps:
+         - uses: actions/checkout@v4
+         - uses: qryctx/contribution-garden@v1
+           with:
+             theme: spring   # spring | summer | autumn | winter | night
+         - run: |
+             git config user.name "github-actions[bot]"
+             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+             git add garden.svg
+             git commit -m "🌱 garden update" || exit 0
+             git push
+   ```
+
+2. Run it once from the **Actions** tab (or wait for the daily schedule).
+3. Add one line to your profile README:
+
+   ```markdown
+   ![My contribution garden](garden.svg)
+   ```
+
+That's it. No server, no sign-up — the garden grows inside your own repo
+using GitHub Actions, and updates itself daily.
+
+## Themes
+
+| Spring 🌸 | Summer 🌻 | Autumn 🍂 | Winter ❄️ | Night 🌙 |
+|---|---|---|---|---|
+| ![spring](docs/demo-spring.svg) | ![summer](docs/demo-summer.svg) | ![autumn](docs/demo-autumn.svg) | ![winter](docs/demo-winter.svg) | ![night](docs/demo-night.svg) |
+
+Night has a moon, stars and fireflies. Winter snows. Autumn drops leaves.
+
+## Options
+
+| Input | Default | Description |
+|---|---|---|
+| `username` | repository owner | Whose garden to grow |
+| `theme` | `spring` | `spring` / `summer` / `autumn` / `winter` / `night` |
+| `output` | `garden.svg` | Where to write the SVG |
+| `token` | `${{ github.token }}` | Token for reading the contribution calendar |
+
+> Note: the default `github.token` can read public contribution data. If your
+> garden looks empty while your profile graph is full (private contributions),
+> pass a personal access token with `read:user` scope as `token`.
+
+## Try it without installing
+
+Open the [live generator](https://qryctx.github.io/contribution-garden/),
+type any GitHub username, pick a theme, and download the SVG/PNG or copy the
+README snippet.
+
+## How it works
+
+- `src/garden.cjs` — a dependency-free renderer: contribution days in,
+  animated SVG out. The same code powers the web generator and the Action.
+- `src/generate.mjs` — fetches the contribution calendar from the GitHub
+  GraphQL API and writes the SVG.
+- Animation is pure CSS inside the SVG, so it plays in GitHub READMEs and
+  respects `prefers-reduced-motion`.
+
+## Contributing
+
+New themes, flower species and seasonal touches are very welcome — see
+[CONTRIBUTING.md](CONTRIBUTING.md). A theme is just a palette object in
+`src/garden.cjs`.
+
+## License
+
+[MIT](LICENSE)

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>贡献花园 Contribution Garden — 把 GitHub 贡献图变成一片花园</title>
+<style>
+  :root{--bg:#f4f7ef;--card:#fffdf7;--ink:#21301f;--muted:#6b7a68;--line:#dfe7d4;--accent:#3e8e4f}
+  *{box-sizing:border-box} body{margin:0;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:linear-gradient(180deg,#eef6e6,var(--bg));color:var(--ink)}
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 18px 60px}
+  h1{font-size:clamp(28px,5vw,44px);margin:8px 0 6px}
+  .sub{color:var(--muted);font-size:16px;line-height:1.6;max-width:720px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 10px 30px rgba(60,90,50,.08);margin-top:20px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  input[type=text]{flex:1;min-width:200px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-size:16px;background:#fff}
+  button{padding:12px 18px;border:0;border-radius:12px;background:var(--accent);color:#fff;font-size:15px;cursor:pointer}
+  button.ghost{background:#eef3e6;color:var(--ink)} button:hover{filter:brightness(1.05)}
+  .themes button{background:#fff;border:1px solid var(--line);color:var(--ink);padding:8px 14px;border-radius:999px}
+  .themes button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  #stage svg{width:100%;height:auto;display:block;border-radius:18px}
+  .note{font-size:13px;color:var(--muted);line-height:1.7}
+  pre{background:#1e2a1e;color:#d8ecd2;border-radius:14px;padding:16px;overflow:auto;font-size:13px;line-height:1.6}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  @media(max-width:760px){.grid{grid-template-columns:1fr}}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:12px}
+  #status{min-height:22px;color:var(--accent);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div style="font-size:13px;color:var(--accent);font-weight:700;letter-spacing:.18em">CONTRIBUTION GARDEN · 原型 v2</div>
+  <h1>🌱 贡献花园</h1>
+  <p class="sub">把你的 GitHub 贡献图变成一片会生长的花园：提交多的时候开花，断更的时候土地休眠。生成后嵌入 README，每天自动更新——你的主页从此是一片活的花园。</p>
+
+  <div class="card">
+    <div class="row">
+      <input id="user" type="text" value="qryctx" placeholder="输入 GitHub 用户名" aria-label="GitHub 用户名">
+      <button id="go">生成我的花园</button>
+      <button id="demo" class="ghost">看示例花园</button>
+    </div>
+    <div class="row themes" style="margin-top:14px" id="themes">
+      <button data-theme="spring" class="on">🌸 春</button>
+      <button data-theme="summer">🌻 夏</button>
+      <button data-theme="autumn">🍂 秋</button>
+      <button data-theme="winter">❄️ 冬</button>
+      <button data-theme="night">🌙 夜</button>
+    </div>
+    <p id="status"></p>
+    <div id="stage"></div>
+    <div class="legend">
+      <span>· 空地 = 无贡献</span><span>🌱 嫩芽 = 少量</span><span>🌿 绿叶 = 中等</span><span>🌷 郁金香 = 活跃</span><span>🌻 盛开 = 高产日</span><span>🌳 大树 = 里程碑日</span>
+    </div>
+    <div class="row" style="margin-top:16px">
+      <button id="dlSvg">下载 SVG</button>
+      <button id="dlPng" class="ghost">下载 PNG</button>
+      <button id="copyMd" class="ghost">复制 README 嵌入代码</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3>怎么让它每天自动更新？</h3>
+      <p class="note">正式版是一个 GitHub Action：每天定时读取你的贡献数据，重新生成 <code>garden.svg</code> 并提交回你的主页仓库。README 里只需一行图片引用，花园就会自己生长、开花、过冬。</p>
+      <pre id="yaml"></pre>
+      <button id="copyYaml" class="ghost">复制 Action 配置</button>
+    </div>
+    <div class="card">
+      <h3>玩法设计（让用户天天想回来）</h3>
+      <p class="note">
+        · <b>连续提交</b>：花园上空出太阳，连胜越长阳光越暖<br>
+        · <b>断更</b>：土地休眠、落叶，不惩罚只提醒<br>
+        · <b>里程碑</b>：单日高产长成大树，100 天连胜开稀有花<br>
+        · <b>四季</b>：按真实月份换季，冬天飘雪、秋天落叶、夜里有萤火虫<br>
+        · <b>语言花色</b>：主力编程语言决定花的主色调<br>
+        · <b>访客浇水</b>：README 里放一个「浇水」issue 链接，访客点一下给花园浇水（彩蛋）
+      </p>
+    </div>
+  </div>
+  <p class="note" style="margin-top:18px">原型说明：优先尝试读取公开贡献数据；读取失败时使用按用户名生成的示例数据，并在图上明确标注。正式版通过 GitHub Action 在用户自己的仓库里生成，不需要服务器。花园里的植物会轻轻摇晃，太阳光芒缓慢旋转——这些动画在 GitHub README 里也能播放。</p>
+</div>
+
+<script src="garden.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+let theme='spring', days=[], username='qryctx', sourceLabel='', svgText='';
+async function fetchDays(name){
+  const res=await fetch('https://github-contributions-api.jogruber.de/v4/'+encodeURIComponent(name)+'?y=last');
+  if(!res.ok) throw new Error('fetch failed');
+  const data=await res.json();
+  return data.contributions.map(c=>({date:c.date,level:c.level,count:c.count}));
+}
+function render(){
+  svgText=ContributionGarden.renderGardenSVG(days,username,theme,sourceLabel);
+  $('#stage').innerHTML=svgText;
+  $('#yaml').textContent=`name: Contribution Garden
+on:
+  schedule: [{ cron: "17 3 * * *" }]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  garden:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: qryctx/contribution-garden@v1
+        with:
+          username: \${{ github.repository_owner }}
+          theme: ${theme}
+      - run: |
+          git add garden.svg
+          git commit -m "🌱 garden update" || exit 0
+          git push`;
+}
+async function load(name,useDemo){
+  username=(name||'').trim()||'qryctx';
+  $('#status').textContent='正在种花…';
+  if(useDemo){days=ContributionGarden.demoDays(username);sourceLabel='示例数据（演示）';
+    $('#status').textContent='当前是示例花园，输入你的 GitHub 用户名生成真实花园。';render();return;}
+  try{days=await fetchDays(username);sourceLabel='GitHub 公开贡献数据';
+    $('#status').textContent='已生成 '+username+' 的真实贡献花园。';}
+  catch(e){days=ContributionGarden.demoDays(username);sourceLabel='示例数据（真实数据读取失败）';
+    $('#status').textContent='真实贡献数据读取失败，已用示例数据演示效果；正式版通过 GitHub Action 读取，不受此限制。';}
+  render();
+}
+$('#go').onclick=()=>load($('#user').value,false);
+$('#demo').onclick=()=>load($('#user').value,true);
+$('#user').addEventListener('keydown',e=>{if(e.key==='Enter')load($('#user').value,false)});
+$('#themes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;theme=b.dataset.theme;
+  document.querySelectorAll('#themes button').forEach(x=>x.classList.toggle('on',x===b));render();});
+function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+$('#dlSvg').onclick=()=>download('garden.svg',new Blob([svgText],{type:'image/svg+xml'}));
+$('#dlPng').onclick=()=>{const img=new Image();const url=URL.createObjectURL(new Blob([svgText],{type:'image/svg+xml'}));
+  img.onload=()=>{const c=document.createElement('canvas');c.width=1960;c.height=680;c.getContext('2d').drawImage(img,0,0,1960,680);
+    c.toBlob(b=>download('garden.png',b));URL.revokeObjectURL(url)};img.src=url;};
+async function copyText(text,msg){try{await navigator.clipboard.writeText(text);$('#status').textContent=msg;}catch(e){$('#status').textContent='复制失败，请手动复制。';}}
+$('#copyMd').onclick=()=>copyText(`![${username} 的贡献花园](garden.svg)\n\n🌱 由 [Contribution Garden](https://github.com/qryctx/contribution-garden) 生成`,'README 嵌入代码已复制。');
+$('#copyYaml').onclick=()=>copyText($('#yaml').textContent,'Action 配置已复制。');
+load('qryctx',false);
+</script>
+</body>
+</html>

@@ -1,0 +1,212 @@
+/* Contribution Garden — core renderer.
+   Input: days = [{date:'YYYY-MM-DD', level:0..5, count:n}] (oldest first, ~364 items)
+   Output: a self-contained animated SVG string (works in GitHub README). */
+(function (global) {
+  'use strict';
+
+  var THEMES = {
+    spring: { sky: ['#fff6e9', '#e9f7dc'], hill1: '#cfe8b8', hill2: '#aed69a', soil: '#e9dcbf', furrow: '#dcc9a3',
+      leaf: '#4da866', leafDark: '#35794a', stem: '#3e8e57',
+      flower: ['#f78fb3', '#ffb3c7', '#c3a6f5', '#ffd166', '#ff8fab'], center: '#fff3c4', sun: '#ffb84d', ink: '#21301f', muted: '#6b7a68', panel: 'rgba(255,255,255,.55)' },
+    summer: { sky: ['#dff2ff', '#e7f8dc'], hill1: '#b5e2a1', hill2: '#8fce7c', soil: '#e6d3a8', furrow: '#d4bd85',
+      leaf: '#2f9e57', leafDark: '#1f7a42', stem: '#27854b',
+      flower: ['#ffd166', '#ff8fab', '#ff9770', '#c3a6f5', '#ff5d8f'], center: '#fff3c4', sun: '#ffcf3f', ink: '#1d2f1e', muted: '#5f7563', panel: 'rgba(255,255,255,.5)' },
+    autumn: { sky: ['#fff1dd', '#f9e4c0'], hill1: '#ecc9a0', hill2: '#dda06b', soil: '#e0c69c', furrow: '#cda878',
+      leaf: '#c98a3d', leafDark: '#a66a28', stem: '#9c6b30',
+      flower: ['#e76f51', '#f4a261', '#e9c46a', '#bc6c25', '#d62828'], center: '#ffe8b3', sun: '#f4a261', ink: '#38260f', muted: '#8a6d4a', panel: 'rgba(255,255,255,.5)' },
+    winter: { sky: ['#eaf2fb', '#ffffff'], hill1: '#dbe9f5', hill2: '#c2d9ee', soil: '#f2f6fa', furrow: '#dde8f2',
+      leaf: '#5b9a68', leafDark: '#3f7a4c', stem: '#4c8a5c',
+      flower: ['#a8dadc', '#ffb4a2', '#cdb4db', '#f1fa8c', '#ff8fab'], center: '#ffffff', sun: '#ffd6a5', ink: '#22303c', muted: '#6d8296', panel: 'rgba(255,255,255,.65)' },
+    night: { sky: ['#16213e', '#2c3e63'], hill1: '#24365c', hill2: '#1b2a49', soil: '#2e3d5c', furrow: '#253350',
+      leaf: '#8ac926', leafDark: '#5c9415', stem: '#6ab04c',
+      flower: ['#ffca3a', '#ff8fab', '#c3a6f5', '#8ecae6', '#ffb703'], center: '#fff3c4', sun: '#f4f1de', ink: '#f4f1de', muted: '#b9c6e2', panel: 'rgba(255,255,255,.07)' }
+  };
+
+  function seededRand(seed) {
+    var h = 2166136261;
+    for (var i = 0; i < seed.length; i++) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return function () {
+      h = Math.imul(h ^ (h >>> 15), 2246822507); h ^= h >>> 13;
+      return ((h >>> 0) % 100000) / 100000;
+    };
+  }
+
+  function demoDays(name) {
+    var rnd = seededRand(name || 'demo'), out = [], today = new Date();
+    for (var i = 363; i >= 0; i--) {
+      var d = new Date(today); d.setDate(today.getDate() - i);
+      var dow = d.getDay(), base = (dow === 0 || dow === 6) ? 0.3 : 0.62;
+      var level = 0;
+      if (rnd() < base) { level = 1 + Math.floor(rnd() * 4); if (rnd() > 0.965) level = 5; }
+      out.push({ date: d.toISOString().slice(0, 10), level: level, count: level === 0 ? 0 : level * 3 + Math.floor(rnd() * 3) });
+    }
+    return out;
+  }
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function f(n) { return Math.round(n * 10) / 10; }
+
+  /* ---- plant drawing: origin at (x, groundY), grows upward ---- */
+  function leaf(x, y, s, flip, t) {
+    return '<path d="M' + f(x) + ' ' + f(y) + ' q' + f(flip * 5 * s) + ' ' + f(-1 * s) + ' ' + f(flip * 6.5 * s) + ' ' + f(-4.5 * s) +
+      ' q' + f(-flip * 4.5 * s) + ' ' + f(0.5 * s) + ' ' + f(-flip * 6.5 * s) + ' ' + f(4.5 * s) + 'Z" fill="' + t.leaf + '"/>';
+  }
+
+  function plant(x, gy, level, t, rnd) {
+    var s = 0.85 + rnd() * 0.4;                 // size variation
+    var delay = (rnd() * 4).toFixed(2);
+    var shadow = '<ellipse cx="' + f(x) + '" cy="' + f(gy + 1.5) + '" rx="' + f(4.5 * s) + '" ry="1.4" fill="rgba(60,70,40,.18)"/>';
+    var inner = '';
+    if (level === 0) {
+      var r = rnd();
+      inner = r < 0.55
+        ? '<circle cx="' + f(x) + '" cy="' + f(gy) + '" r="' + f(1.3 * s) + '" fill="' + t.furrow + '"/>'
+        : '<path d="M' + f(x - 2) + ' ' + f(gy + 1) + ' q1 -3 2 -3.4 M' + f(x + 1.6) + ' ' + f(gy + 1) + ' q.4 -2.6 1.8 -3.2" stroke="' + t.leaf + '" stroke-width="1" fill="none" stroke-linecap="round" opacity=".55"/>';
+      return shadow + inner;
+    }
+    var stemH = [0, 6, 9, 12, 14][level] * s;
+    var topY = gy - stemH;
+    inner += '<path d="M' + f(x) + ' ' + f(gy) + ' Q' + f(x + (rnd() * 2 - 1)) + ' ' + f(gy - stemH / 2) + ' ' + f(x) + ' ' + f(topY) +
+      '" stroke="' + t.stem + '" stroke-width="' + f(1.7 * s) + '" fill="none" stroke-linecap="round"/>';
+    if (level >= 2) inner += leaf(x, gy - stemH * 0.45, s, -1, t) + leaf(x, gy - stemH * 0.62, s * 0.9, 1, t);
+    var c = t.flower[Math.floor(rnd() * t.flower.length)];
+    if (level === 1) {
+      inner += '<path d="M' + f(x) + ' ' + f(topY + 2) + ' q' + f(-4 * s) + ' ' + f(-1 * s) + ' ' + f(-4.6 * s) + ' ' + f(-4.6 * s) +
+        ' q' + f(3.6 * s) + ' ' + f(0.4 * s) + ' ' + f(4.6 * s) + ' ' + f(3 * s) +
+        ' q' + f(1 * s) + ' ' + f(-2.6 * s) + ' ' + f(4.6 * s) + ' ' + f(-3 * s) +
+        ' q' + f(-0.6 * s) + ' ' + f(3.6 * s) + ' ' + f(-4.6 * s) + ' ' + f(4.6 * s) + 'Z" fill="' + t.leaf + '"/>';
+    } else if (level === 2) {
+      inner += '<circle cx="' + f(x) + '" cy="' + f(topY - 1) + '" r="' + f(2.6 * s) + '" fill="' + t.leafDark + '"/>' +
+        '<circle cx="' + f(x - 1) + '" cy="' + f(topY - 2) + '" r="' + f(1.2 * s) + '" fill="' + t.leaf + '"/>';
+    } else if (level === 3) {
+      // tulip bud
+      inner += '<path d="M' + f(x - 3.4 * s) + ' ' + f(topY - 5 * s) + ' q' + f(1.2 * s) + ' ' + f(2.4 * s) + ' ' + f(2.2 * s) + ' ' + f(0.6 * s) +
+        ' q' + f(1.2 * s) + ' ' + f(-2.2 * s) + ' ' + f(2.4 * s) + ' ' + f(-0.6 * s) +
+        ' q' + f(0.4 * s) + ' ' + f(5.4 * s) + ' ' + f(-3.4 * s) + ' ' + f(6.4 * s) +
+        ' q' + f(-3.8 * s) + ' ' + f(-1 * s) + ' ' + f(-3.4 * s) + ' ' + f(-6.4 * s) + 'Z" fill="' + c + '"/>';
+    } else if (level === 4) {
+      var species = Math.floor(rnd() * 3), petals = '', i, a;
+      if (species === 0) {           // daisy
+        for (i = 0; i < 8; i++) { a = i * Math.PI / 4;
+          petals += '<ellipse cx="' + f(x + Math.cos(a) * 4.4 * s) + '" cy="' + f(topY - 2 + Math.sin(a) * 4.4 * s) + '" rx="' + f(3 * s) + '" ry="' + f(1.9 * s) +
+            '" fill="' + c + '" transform="rotate(' + f(a * 180 / Math.PI) + ' ' + f(x + Math.cos(a) * 4.4 * s) + ' ' + f(topY - 2 + Math.sin(a) * 4.4 * s) + ')"/>'; }
+        inner += petals + '<circle cx="' + f(x) + '" cy="' + f(topY - 2) + '" r="' + f(2.7 * s) + '" fill="' + t.center + '"/>';
+      } else if (species === 1) {    // sunflower
+        for (i = 0; i < 10; i++) { a = i * Math.PI / 5;
+          petals += '<ellipse cx="' + f(x + Math.cos(a) * 4.8 * s) + '" cy="' + f(topY - 2 + Math.sin(a) * 4.8 * s) + '" rx="' + f(3.2 * s) + '" ry="' + f(1.7 * s) +
+            '" fill="#ffcf3f" transform="rotate(' + f(a * 180 / Math.PI) + ' ' + f(x + Math.cos(a) * 4.8 * s) + ' ' + f(topY - 2 + Math.sin(a) * 4.8 * s) + ')"/>'; }
+        inner += petals + '<circle cx="' + f(x) + '" cy="' + f(topY - 2) + '" r="' + f(3.1 * s) + '" fill="#8a5a33"/>';
+      } else {                        // lavender spike
+        for (i = 0; i < 5; i++) {
+          inner += '<circle cx="' + f(x + (i % 2 ? 1.8 : -1.8) * s) + '" cy="' + f(topY - i * 2.6 * s) + '" r="' + f(2.1 * s) + '" fill="' + c + '"/>'; }
+        inner += '<circle cx="' + f(x) + '" cy="' + f(topY - 13 * s) + '" r="' + f(2 * s) + '" fill="' + c + '"/>';
+      }
+    } else {                          // level 5: milestone tree
+      inner = '<rect x="' + f(x - 1.6 * s) + '" y="' + f(gy - 8 * s) + '" width="' + f(3.2 * s) + '" height="' + f(8 * s) + '" rx="1.4" fill="#8a5a33"/>' +
+        '<circle cx="' + f(x) + '" cy="' + f(gy - 15 * s) + '" r="' + f(8 * s) + '" fill="' + t.leafDark + '"/>' +
+        '<circle cx="' + f(x - 6 * s) + '" cy="' + f(gy - 10 * s) + '" r="' + f(5.4 * s) + '" fill="' + t.leaf + '"/>' +
+        '<circle cx="' + f(x + 6 * s) + '" cy="' + f(gy - 10 * s) + '" r="' + f(5.4 * s) + '" fill="' + t.leaf + '"/>' +
+        '<circle cx="' + f(x - 3 * s) + '" cy="' + f(gy - 14 * s) + '" r="' + f(1.7 * s) + '" fill="' + c + '"/>' +
+        '<circle cx="' + f(x + 3.4 * s) + '" cy="' + f(gy - 11 * s) + '" r="' + f(1.7 * s) + '" fill="' + c + '"/>' +
+        '<circle cx="' + f(x + 0.6 * s) + '" cy="' + f(gy - 18 * s) + '" r="' + f(1.7 * s) + '" fill="' + c + '"/>';
+    }
+    return shadow + '<g class="sway" style="transform-origin:' + f(x) + 'px ' + f(gy) + 'px;animation-delay:-' + delay + 's">' + inner + '</g>';
+  }
+
+  function renderGardenSVG(days, username, themeName, sourceLabel) {
+    var t = THEMES[themeName] || THEMES.spring;
+    var W = 980, H = 340;
+    var cols = Math.ceil(days.length / 7);
+    var gx = 64, gw = W - gx - 36, cw = gw / cols;
+    var gy0 = 118, rowH = 26;
+    var rnd = seededRand(username + '|' + themeName);
+
+    var total = 0, active = 0, flowers = 0, i, d;
+    for (i = 0; i < days.length; i++) { d = days[i]; total += d.count || 0; if (d.level > 0) active++; if (d.level >= 3) flowers++; }
+    var streak = 0;
+    for (i = days.length - 1; i >= 0; i--) { if (days[i].level > 0) streak++; else if (i < days.length - 1) break; }
+
+    /* sky decorations */
+    var deco = '', r2 = seededRand(username + '|sky');
+    if (themeName === 'night') {
+      for (i = 0; i < 70; i++) deco += '<circle cx="' + f(r2() * W) + '" cy="' + f(r2() * 120) + '" r="' + f(0.8 + r2() * 1.4) + '" fill="#ffffff" opacity="' + f(0.35 + r2() * 0.6) + '"/>';
+      deco += '<circle cx="' + (W - 96) + '" cy="56" r="24" fill="#f4f1de"/><circle cx="' + (W - 106) + '" cy="48" r="20" fill="' + t.sky[0] + '" opacity=".9"/>';
+      for (i = 0; i < 14; i++) deco += '<circle class="firefly" cx="' + f(50 + r2() * (W - 100)) + '" cy="' + f(120 + r2() * 170) + '" r="2" fill="#ffe66d" style="animation-delay:-' + f(r2() * 5) + 's"/>';
+    } else {
+      deco += '<g class="rays" style="transform-origin:' + (W - 96) + 'px 56px">' +
+        [0, 45, 90, 135, 180, 225, 270, 315].map(function (a) {
+          var rad = a * Math.PI / 180;
+          return '<line x1="' + f(W - 96 + Math.cos(rad) * 34) + '" y1="' + f(56 + Math.sin(rad) * 34) + '" x2="' + f(W - 96 + Math.cos(rad) * 45) + '" y2="' + f(56 + Math.sin(rad) * 45) +
+            '" stroke="' + t.sun + '" stroke-width="3.4" stroke-linecap="round" opacity="' + (streak >= 3 ? 0.9 : 0.35) + '"/>';
+        }).join('') + '</g>' +
+        '<circle cx="' + (W - 96) + '" cy="56" r="40" fill="' + t.sun + '" opacity=".18"/>' +
+        '<circle cx="' + (W - 96) + '" cy="56" r="26" fill="' + t.sun + '"/>';
+      var clouds = [[150, 44, 1], [430, 30, 0.7], [700, 52, 0.85]];
+      clouds.forEach(function (cl, idx) {
+        deco += '<g class="cloud" style="animation-delay:-' + (idx * 9) + 's" fill="#ffffff" opacity=".85">' +
+          '<ellipse cx="' + cl[0] + '" cy="' + cl[1] + '" rx="' + f(34 * cl[2]) + '" ry="' + f(13 * cl[2]) + '"/>' +
+          '<ellipse cx="' + f(cl[0] + 22 * cl[2]) + '" cy="' + f(cl[1] + 4 * cl[2]) + '" rx="' + f(24 * cl[2]) + '" ry="' + f(10 * cl[2]) + '"/>' +
+          '<ellipse cx="' + f(cl[0] - 24 * cl[2]) + '" cy="' + f(cl[1] + 5 * cl[2]) + '" rx="' + f(22 * cl[2]) + '" ry="' + f(9 * cl[2]) + '"/></g>';
+      });
+      deco += '<path d="M300 66 q5 -5 10 0 q5 -5 10 0 M345 54 q4 -4 8 0 q4 -4 8 0" stroke="' + t.muted + '" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".7"/>';
+      if (themeName === 'winter') for (i = 0; i < 60; i++)
+        deco += '<circle class="snow" cx="' + f(r2() * W) + '" cy="' + f(r2() * H) + '" r="' + f(1.4 + r2() * 2) + '" fill="#ffffff" opacity=".85" style="animation-delay:-' + f(r2() * 8) + 's"/>';
+      if (themeName === 'autumn') for (i = 0; i < 16; i++)
+        deco += '<ellipse class="fall" cx="' + f(40 + r2() * (W - 80)) + '" cy="' + f(90 + r2() * 190) + '" rx="4" ry="2.4" fill="' + t.flower[i % t.flower.length] + '" opacity=".8" style="animation-delay:-' + f(r2() * 9) + 's"/>';
+    }
+
+    /* hills + ground panel */
+    var hills = '<path d="M0 108 Q 180 74 380 100 T 760 96 T 980 104 V340 H0Z" fill="' + t.hill1 + '" opacity=".8"/>' +
+      '<path d="M0 128 Q 240 100 480 122 T 980 124 V340 H0Z" fill="' + t.hill2 + '" opacity=".55"/>';
+
+    var font = "style=\"font-family:'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',system-ui,sans-serif\"";
+
+    /* furrows + month/weekday labels */
+    var grid = '', months = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'], lastMonth = -1;
+    for (var row = 0; row < 7; row++) {
+      var y = gy0 + row * rowH + 14;
+      grid += '<line x1="' + gx + '" y1="' + f(y + 3) + '" x2="' + (gx + gw) + '" y2="' + f(y + 3) + '" stroke="' + t.furrow + '" stroke-width="5" stroke-linecap="round" opacity=".55"/>';
+    }
+    ['一', '', '三', '', '五', '', '日'].forEach(function (label, row) {
+      if (label) grid += '<text x="' + (gx - 14) + '" y="' + f(gy0 + row * rowH + 17) + '" font-size="11" fill="' + t.muted + '" text-anchor="middle" ' + font + '>周' + label + '</text>';
+    });
+    var cells = '';
+    days.forEach(function (day, idx) {
+      var col = Math.floor(idx / 7), row = idx % 7;
+      var x = gx + col * cw + cw / 2, gy = gy0 + row * rowH + 14;
+      if (row === 0) {
+        var m = parseInt(day.date.slice(5, 7), 10) - 1;
+        if (m !== lastMonth) { lastMonth = m; if (col > 0) grid += '<text x="' + f(gx + col * cw) + '" y="' + (gy0 - 8) + '" font-size="11" fill="' + t.muted + '" ' + font + '>' + months[m] + '</text>'; }
+      }
+      cells += '<g><title>' + esc(day.date) + ' · ' + (day.count || 0) + ' contributions</title>' + plant(x, gy, Math.min(day.level, 5), t, rnd) + '</g>';
+    });
+
+    var sproutIcon = '<g transform="translate(30,26)"><path d="M8 22 V10" stroke="' + t.stem + '" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<path d="M8 12 Q0 12 -1 4 Q7 4 8 12Z" fill="' + t.leaf + '"/>' +
+      '<path d="M8 10 Q8 1 16 0 Q16 9 8 10Z" fill="' + t.leafDark + '"/></g>';
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + esc(username) + ' 的贡献花园">' +
+      '<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + t.sky[0] + '"/><stop offset="1" stop-color="' + t.sky[1] + '"/></linearGradient></defs>' +
+      '<style>' +
+      '.sway{animation:sway 4.6s ease-in-out infinite alternate}' +
+      '@keyframes sway{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}' +
+      '.rays{animation:spin 46s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}' +
+      '.cloud{animation:drift 26s ease-in-out infinite alternate}@keyframes drift{from{transform:translateX(-14px)}to{transform:translateX(18px)}}' +
+      '.firefly{animation:glow 3.4s ease-in-out infinite alternate}@keyframes glow{from{opacity:.15}to{opacity:.95}}' +
+      '.snow{animation:fall 7s linear infinite}.fall{animation:fall 9s linear infinite}' +
+      '@keyframes fall{from{transform:translateY(-16px)}to{transform:translateY(26px)}}' +
+      '@media (prefers-reduced-motion:reduce){.sway,.rays,.cloud,.firefly,.snow,.fall{animation:none}}' +
+      '</style>' +
+      '<rect width="' + W + '" height="' + H + '" rx="24" fill="url(#sky)"/>' + deco + hills +
+      sproutIcon +
+      '<text x="60" y="48" font-size="25" font-weight="700" fill="' + t.ink + '" ' + font + '>' + esc(username) + ' 的贡献花园</text>' +
+      '<text x="60" y="74" font-size="13.5" fill="' + t.muted + '" ' + font + '>过去一年 ' + total + ' 次贡献 · 活跃 ' + active + ' 天 · 开花 ' + flowers + ' 朵 · 当前连续 ' + streak + ' 天</text>' +
+      '<rect x="28" y="92" width="' + (W - 56) + '" height="216" rx="18" fill="' + t.panel + '"/>' +
+      grid + cells +
+      '<text x="36" y="' + (H - 14) + '" font-size="12" fill="' + t.muted + '" ' + font + '>Contribution Garden · 数据来源：' + esc(sourceLabel || '') + '</text>' +
+      '</svg>';
+  }
+
+  var api = { THEMES: THEMES, demoDays: demoDays, renderGardenSVG: renderGardenSVG, seededRand: seededRand };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  global.ContributionGarden = api;
+})(typeof window !== 'undefined' ? window : globalThis);
