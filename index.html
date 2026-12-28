@@ -66,6 +66,16 @@
       <button data-type="space">🚀 太空</button>
       <button id="langToggle" style="margin-left:12px">🌐 English garden</button>
     </div>
+    <div class="row themes" style="margin-top:10px" id="scales">
+      <button data-scale="quartile" class="on">📊 GitHub 配色</button>
+      <button data-scale="absolute">⚖️ 固定阈值</button>
+      <button id="darkToggle" style="margin-left:12px">🌙 深色双生图：开</button>
+      <label class="note" style="margin-left:12px">年份
+        <select id="yearSel" style="padding:7px 10px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:14px">
+          <option value="last">最近一年</option>
+        </select>
+      </label>
+    </div>
     <p id="status"></p>
     <div id="stage"></div>
     <div class="legend">
@@ -75,6 +85,8 @@
       <button id="dlSvg">下载 SVG</button>
       <button id="dlPng" class="ghost">下载 PNG</button>
       <button id="copyMd" class="ghost">复制 README 嵌入代码</button>
+      <button id="copyPicture" class="ghost">复制深色模式代码</button>
+      <button id="copyLink" class="ghost">复制分享链接</button>
     </div>
   </div>
 
@@ -103,15 +115,40 @@
 <script src="garden.js"></script>
 <script>
 const $=s=>document.querySelector(s);
-let theme='spring', gardenType='flower', gardenLang='zh', days=[], username='qryctx', sourceLabel='', svgText='';
+let theme='spring', gardenType='flower', gardenLang='zh', scaleMode='quartile', darkTwin=true, yearSel='last';
+let days=[], username='qryctx', sourceLabel='', svgText='';
+const tz=(Intl.DateTimeFormat().resolvedOptions().timeZone)||'UTC';
+const yearNow=new Date().getFullYear();
+for(let y=yearNow;y>=yearNow-4;y--){const o=document.createElement('option');o.value=y;o.textContent=y+' 年';$('#yearSel').appendChild(o);}
+const params=new URLSearchParams(location.search);
+if(params.get('user')){$('#user').value=params.get('user');username=params.get('user');}
+if(params.get('theme'))theme=params.get('theme');
+if(params.get('type'))gardenType=params.get('type');
+if(params.get('lang')==='en')gardenLang='en';
+if(params.get('scale')==='absolute')scaleMode='absolute';
+function syncButtons(){
+  document.querySelectorAll('#themes button').forEach(x=>x.classList.toggle('on',x.dataset.theme===theme));
+  document.querySelectorAll('#types button[data-type]').forEach(x=>x.classList.toggle('on',x.dataset.type===gardenType));
+  document.querySelectorAll('#scales button[data-scale]').forEach(x=>x.classList.toggle('on',x.dataset.scale===scaleMode));
+  $('#darkToggle').textContent='🌙 深色双生图：'+(darkTwin?'开':'关');
+  $('#langToggle').textContent=gardenLang==='zh'?'🌐 English garden':'🌐 中文花园';
+}
+function shareUrl(){
+  const q=new URLSearchParams({user:username,theme,type:gardenType,lang:gardenLang,scale:scaleMode});
+  return location.origin+location.pathname+'?'+q.toString();
+}
 async function fetchDays(name){
-  const res=await fetch('https://github-contributions-api.jogruber.de/v4/'+encodeURIComponent(name)+'?y=last');
+  const res=await fetch('https://github-contributions-api.jogruber.de/v4/'+encodeURIComponent(name)+'?y='+encodeURIComponent(yearSel));
   if(!res.ok) throw new Error('fetch failed');
   const data=await res.json();
   return data.contributions.map(c=>({date:c.date,level:c.level,count:c.count}));
 }
 function render(){
-  svgText=ContributionGarden.renderGardenSVG(days,username,theme,sourceLabel,{type:gardenType,lang:gardenLang});
+  const shown=scaleMode==='absolute'
+    ? days.map(d=>({...d,level:ContributionGarden.absoluteLevel(d.count)}))
+    : days.map(d=>({...d,level:d.count>=20?5:d.level}));
+  const period=yearSel==='last'?undefined:(gardenLang==='en'?String(yearSel):yearSel+' 年');
+  svgText=ContributionGarden.renderGardenSVG(shown,username,theme,sourceLabel,{type:gardenType,lang:gardenLang,period});
   $('#stage').innerHTML=svgText;
   $('#yaml').textContent=`name: Contribution Garden
 on:
@@ -119,6 +156,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: contribution-garden
+  cancel-in-progress: false
 jobs:
   garden:
     runs-on: ubuntu-latest
@@ -130,13 +170,20 @@ jobs:
           theme: ${theme}
           garden-type: ${gardenType}
           lang: ${gardenLang}
+          scale: ${scaleMode}${yearSel!=='last'?'\n          year: '+yearSel:''}
+          timezone: ${tz}${darkTwin?'\n          dark-output: garden-dark.svg':''}
       - run: |
-          git add garden.svg
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add garden.svg${darkTwin?' garden-dark.svg':''}
           git commit -m "🌱 garden update" || exit 0
+          git pull --rebase origin main || true
           git push`;
 }
 async function load(name,useDemo){
   username=(name||'').trim()||'qryctx';
+  if(!/^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$/.test(username)){
+    $('#status').textContent='这不像一个 GitHub 用户名（字母、数字、连字符，最多 39 位）。';return;}
   $('#status').textContent='正在种花…';
   if(useDemo){days=ContributionGarden.demoDays(username);sourceLabel='示例数据（演示）';
     $('#status').textContent='当前是示例花园，输入你的 GitHub 用户名生成真实花园。';render();return;}
@@ -162,8 +209,14 @@ $('#dlPng').onclick=()=>{const img=new Image();const url=URL.createObjectURL(new
     c.toBlob(b=>download('garden.png',b));URL.revokeObjectURL(url)};img.src=url;};
 async function copyText(text,msg){try{await navigator.clipboard.writeText(text);$('#status').textContent=msg;}catch(e){$('#status').textContent='复制失败，请手动复制。';}}
 $('#copyMd').onclick=()=>copyText(`![${username} 的贡献花园](garden.svg)\n\n🌱 由 [Contribution Garden](https://github.com/qryctx/contribution-garden) 生成`,'README 嵌入代码已复制。');
+document.querySelectorAll('#scales button[data-scale]').forEach(b=>b.onclick=()=>{scaleMode=b.dataset.scale;syncButtons();render();});
+$('#darkToggle').onclick=()=>{darkTwin=!darkTwin;syncButtons();render();};
+$('#yearSel').onchange=e=>{yearSel=e.target.value;load(username,false);};
+$('#copyPicture').onclick=()=>copyText(`<picture>\n  <source media="(prefers-color-scheme: dark)" srcset="garden-dark.svg">\n  <img alt="${username} 的贡献花园" src="garden.svg">\n</picture>\n\n🌱 由 [Contribution Garden](https://github.com/qryctx/contribution-garden) 生成`,'深色模式代码已复制（记得在 Action 配置里开启 dark-output）。');
+$('#copyLink').onclick=()=>copyText(shareUrl(),'分享链接已复制，打开就是这片花园的配置。');
 $('#copyYaml').onclick=()=>copyText($('#yaml').textContent,'Action 配置已复制。');
-load('qryctx',false);
+syncButtons();
+load(username,false);
 </script>
 </body>
 </html>

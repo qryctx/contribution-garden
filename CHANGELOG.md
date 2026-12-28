@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.14.0 — 2026-12-28
+- Generator: scale toggle (quartile/absolute), year picker, dark-twin toggle
+- Generator: copied Action config now includes dark-output, timezone (auto-detected), scale/year, concurrency and rebase-before-push
+- Generator: shareable URLs (?user=&theme=&type=&lang=&scale=), copy dark-mode <picture> snippet, username validation
+
 ## v1.13.0 — 2026-12-28
 - Fix: `scale: absolute` now actually applies fixed thresholds (1–2/3–5/6–9/10–19/20+); it was previously accepted but ignored
 - Fix: weekday rows now follow the real calendar (Sunday on top, like GitHub) instead of assuming the first day is Monday
