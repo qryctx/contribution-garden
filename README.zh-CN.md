@@ -188,6 +188,9 @@ Action 提供 `total`、`active-days`、`blooms`、`streak` 四个输出，并�
 
 ## 参与贡献
 
+已发布与下一步见[路线图](docs/ROADMAP.md)。
+
+
 欢迎新主题、新花种和季节细节，见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 一个主题只是 `src/garden.cjs` 里的一组配色。
 

@@ -202,6 +202,9 @@ bloom days or streak milestones.
 
 ## Contributing
 
+See the [roadmap](docs/ROADMAP.md) for what is shipped and what is next.
+
+
 New themes, flower species and seasonal touches are very welcome — see
 [CONTRIBUTING.md](CONTRIBUTING.md). A theme is just a palette object in
 `src/garden.cjs`.

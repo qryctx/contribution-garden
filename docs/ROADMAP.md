@@ -1,0 +1,45 @@
+# 🗺️ Roadmap
+
+Where Contribution Garden stands and what comes next. Honest version:
+the product is feature-complete for v1; the bottleneck now is discovery,
+not features.
+
+## Shipped (v1.17)
+
+- **Renderer** — dependency-free animated SVG, 9 bloom species, 6 garden
+  types (flower/vegetable/orchard/forest/aquarium/space), growing cat,
+  achievement badges, streak sunshine, today ring
+- **Themes** — 5 seasonal + `auto`, 6 holiday editions (lunar new year,
+  mid-autumn, christmas, new year, halloween, valentine), 5 community
+  palettes via JSON, WCAG AA text contrast guarded by tests
+- **Action** — daily regeneration in your own repo, dark-mode twin,
+  `scale: absolute`, `year:`, team gardens, custom title, outputs +
+  run summary, retries, friendly errors
+- **Generator** — live preview, theme/type/scale/year pickers, dark
+  preview, shareable URLs, one-click install to your profile repo,
+  SVG/PNG download, copy-paste configs
+- **Community** — theme + species request templates, garden wall,
+  Marketplace listing, CI with visual snapshot guard
+
+## Next, in priority order
+
+### P0 — Discovery (the real bottleneck)
+- [ ] Cold-start posts (linux.do / Show HN / X) — drafts ready, awaiting
+      maintainer go-ahead
+- [ ] Verify the one-click install end-to-end with a fresh account,
+      including the "no profile repo yet" path
+
+### P1 — Retention & sharing
+- [ ] Milestone moments worth screenshotting (first tree, 100-day streak)
+      with a share caption in the run summary
+- [ ] Garden wall growth: invite every new user from the generator
+- [ ] Theme gallery with previews sorted by community submissions
+
+### P2 — New surfaces
+- [ ] Org gardens (whole organization in one plot)
+- [ ] Static PNG output option for places SVG animation can't go
+- [ ] More species via community requests
+
+### Explicitly not doing
+- Hosted service / accounts — zero-server is the design
+- Tracking or analytics in generated gardens
