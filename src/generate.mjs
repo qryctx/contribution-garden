@@ -2,7 +2,7 @@
 /* Contribution Garden generator — runs inside GitHub Actions.
    Reads the contribution calendar via GraphQL and writes an animated SVG. */
 import { createRequire } from 'node:module';
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, appendFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 
 const require = createRequire(import.meta.url);
@@ -163,4 +163,26 @@ if (darkOutput) {
   mkdirSync(dirname(darkOutput) || '.', { recursive: true });
   writeFileSync(darkOutput, darkSvg);
   console.log(`🌙 Wrote ${darkOutput} (dark twin)`);
+}
+
+// Action outputs + a friendly run summary, so workflows can react to the
+// garden (e.g. only commit on bloom days) and humans see stats at a glance.
+const total = days.reduce((a, d) => a + d.count, 0);
+const active = days.filter(d => d.level > 0).length;
+const blooms = days.filter(d => d.level >= 3).length;
+let streak = 0;
+for (let i = days.length - 1; i >= 0; i--) {
+  if (days[i].level > 0) streak++;
+  else if (i < days.length - 1) break;
+}
+if (process.env.GITHUB_OUTPUT) {
+  appendFileSync(process.env.GITHUB_OUTPUT,
+    `total=${total}\nactive-days=${active}\nblooms=${blooms}\nstreak=${streak}\n`);
+}
+if (process.env.GITHUB_STEP_SUMMARY) {
+  appendFileSync(process.env.GITHUB_STEP_SUMMARY,
+    `## 🌱 Contribution Garden\n\n` +
+    `| Contributions | Active days | Blooms | Streak |\n|---|---|---|---|\n` +
+    `| ${total} | ${active} | ${blooms} | ${streak} days |\n\n` +
+    `Theme: \`${theme}\` · Type: \`${options.type}\` · Gardeners: ${usernames.join(', ')}\n`);
 }

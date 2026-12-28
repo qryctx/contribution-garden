@@ -70,6 +70,7 @@
       <button data-scale="quartile" class="on">📊 GitHub 配色</button>
       <button data-scale="absolute">⚖️ 固定阈值</button>
       <button id="darkToggle" style="margin-left:12px">🌙 深色双生图：开</button>
+      <button id="previewDark">👁️ 预览深色版</button>
       <label class="note" style="margin-left:12px">年份
         <select id="yearSel" style="padding:7px 10px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:14px">
           <option value="last">最近一年</option>
@@ -115,6 +116,7 @@
 <script src="garden.js"></script>
 <script>
 const $=s=>document.querySelector(s);
+let previewNight=false;
 let theme='spring', gardenType='flower', gardenLang='zh', scaleMode='quartile', darkTwin=true, yearSel='last';
 let days=[], username='qryctx', sourceLabel='', svgText='';
 const tz=(Intl.DateTimeFormat().resolvedOptions().timeZone)||'UTC';
@@ -159,7 +161,7 @@ function render(){
     : days.map(d=>({...d,level:d.count>=20?5:d.level}));
   const period=yearSel==='last'?undefined:(gardenLang==='en'?String(yearSel):yearSel+' 年');
   const teamTitle=username.includes(',')?username.split(',').map(x=>x.trim()).join(' + ')+(gardenLang==='en'?"'s team garden":' 的团队花园'):undefined;
-  svgText=ContributionGarden.renderGardenSVG(shown,username,theme,sourceLabel,{type:gardenType,lang:gardenLang,period,title:teamTitle});
+  svgText=ContributionGarden.renderGardenSVG(shown,username,previewNight?'night':theme,sourceLabel,{type:gardenType,lang:gardenLang,period,title:teamTitle});
   $('#stage').innerHTML=svgText;
   $('#yaml').textContent=`name: Contribution Garden
 on:
@@ -196,6 +198,7 @@ async function load(name,useDemo){
   if(!username.split(',').every(u=>/^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$/.test(u.trim()))){
     $('#status').textContent='这不像一个 GitHub 用户名（字母、数字、连字符，最多 39 位）。';return;}
   $('#status').textContent='正在种花…';
+  $('#go').disabled=true; $('#go').textContent='种花中…';
   if(useDemo){days=ContributionGarden.demoDays(username);sourceLabel='示例数据（演示）';
     $('#status').textContent='当前是示例花园，输入你的 GitHub 用户名生成真实花园。';render();return;}
   try{days=await fetchDays(username);sourceLabel='GitHub 公开贡献数据';
@@ -203,6 +206,7 @@ async function load(name,useDemo){
   catch(e){days=ContributionGarden.demoDays(username);sourceLabel='示例数据（真实数据读取失败）';
     $('#status').textContent='真实贡献数据读取失败，已用示例数据演示效果；通过 GitHub Action 安装后不受此限制。';}
   render();
+  $('#go').disabled=false; $('#go').textContent='生成我的花园';
 }
 $('#go').onclick=()=>load($('#user').value,false);
 $('#demo').onclick=()=>load($('#user').value,true);
@@ -221,6 +225,8 @@ $('#dlPng').onclick=()=>{const img=new Image();const url=URL.createObjectURL(new
 async function copyText(text,msg){try{await navigator.clipboard.writeText(text);$('#status').textContent=msg;}catch(e){$('#status').textContent='复制失败，请手动复制。';}}
 $('#copyMd').onclick=()=>copyText(`![${username} 的贡献花园](garden.svg)\n\n🌱 由 [Contribution Garden](https://github.com/qryctx/contribution-garden) 生成`,'README 嵌入代码已复制。');
 document.querySelectorAll('#scales button[data-scale]').forEach(b=>b.onclick=()=>{scaleMode=b.dataset.scale;syncButtons();render();});
+$('#previewDark').onclick=()=>{previewNight=!previewNight;
+  $('#previewDark').textContent=previewNight?'👁️ 预览浅色版':'👁️ 预览深色版';render();};
 $('#darkToggle').onclick=()=>{darkTwin=!darkTwin;syncButtons();render();};
 $('#yearSel').onchange=e=>{yearSel=e.target.value;load(username,false);};
 $('#copyPicture').onclick=()=>copyText(`<picture>\n  <source media="(prefers-color-scheme: dark)" srcset="garden-dark.svg">\n  <img alt="${username} 的贡献花园" src="garden.svg">\n</picture>\n\n🌱 由 [Contribution Garden](https://github.com/qryctx/contribution-garden) 生成`,'深色模式代码已复制（记得在 Action 配置里开启 dark-output）。');

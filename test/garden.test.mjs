@@ -119,7 +119,7 @@ test('visual snapshot: demo garden hash is stable', async () => {
   const svg = G.renderGardenSVG(days, 'snapshot', 'spring', 'sample');
   const hash = createHash('sha256').update(svg).digest('hex');
   // If this fails, rendering changed: eyeball the demo, then update the hash.
-  assert.equal(hash, '55aab39848428e6abdccc81028be15f93c5d53769a26dd7d515acbf6af9a3c2d');
+  assert.equal(hash, '4081289fa6bdc8d7062416a52aa4cae488002f87f936bda6450ee54d2e6ada26');
 });
 
 test('absolute scale thresholds', () => {
@@ -167,4 +167,23 @@ test('custom title replaces the default heading', () => {
     { title: 'alice + bob 的团队花园' });
   assert.ok(svg.includes('alice + bob 的团队花园'));
   assert.ok(!svg.includes('alice,bob 的贡献花园'));
+});
+
+test('theme text meets WCAG AA contrast on the sky', () => {
+  const lum = hex => {
+    const c = hex.replace('#', '');
+    const v = [0, 2, 4].map(i => parseInt(c.substr(i, 2), 16) / 255)
+      .map(x => x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4));
+    return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+  };
+  const ratio = (a, b) => {
+    const x = lum(a), y = lum(b);
+    return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+  };
+  for (const [name, t] of Object.entries(G.THEMES)) {
+    for (const sky of t.sky) {
+      assert.ok(ratio(t.ink, sky) >= 7, `${name} ink ${ratio(t.ink, sky)}`);
+      assert.ok(ratio(t.muted, sky) >= 4.5, `${name} muted ${ratio(t.muted, sky)}`);
+    }
+  }
 });

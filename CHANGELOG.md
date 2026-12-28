@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.16.0 — 2026-12-28
+- Accessibility: every theme's text now meets WCAG AA contrast on the sky (muted text darkened where needed), guarded by a test
+- Action outputs (total / active-days / blooms / streak) + run summary stats table
+- Generator: dark-version preview toggle and loading state
+
 ## v1.15.0 — 2026-12-28
 - Team gardens: comma-separated `username: alice,bob,carol` merges calendars by date, levels by fixed thresholds scaled by sqrt(team size)
 - New `title` input for a custom garden heading

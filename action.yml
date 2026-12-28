@@ -51,10 +51,25 @@ inputs:
     required: false
     default: ${{ github.token }}
 
+outputs:
+  total:
+    description: Total contributions in the garden period
+    value: ${{ steps.grow.outputs.total }}
+  active-days:
+    description: Days with at least one contribution
+    value: ${{ steps.grow.outputs.active-days }}
+  blooms:
+    description: Bloom days (level 3+)
+    value: ${{ steps.grow.outputs.blooms }}
+  streak:
+    description: Current contribution streak in days
+    value: ${{ steps.grow.outputs.streak }}
+
 runs:
   using: composite
   steps:
     - name: Grow the garden
+      id: grow
       shell: bash
       env:
         INPUT_USERNAME: ${{ inputs.username }}

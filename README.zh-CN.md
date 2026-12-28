@@ -159,6 +159,11 @@ with:
 打开[在线生成器](https://qryctx.github.io/contribution-garden/)，
 输入任意 GitHub 用户名，选主题，下载 SVG/PNG 或复制 README 代码。
 
+## 输出
+
+Action 提供 `total`、`active-days`、`blooms`、`streak` 四个输出，并在运行摘要里
+写一张统计表——可以让 workflow 对开花日或连胜里程碑做出反应。
+
 ## 实现原理
 
 - `src/garden.cjs`：零依赖渲染器，输入贡献数据，输出动画 SVG；

@@ -171,6 +171,12 @@ Open the [live generator](https://qryctx.github.io/contribution-garden/),
 type any GitHub username, pick a theme, and download the SVG/PNG or copy the
 README snippet.
 
+## Outputs
+
+The Action exposes `total`, `active-days`, `blooms` and `streak` outputs and
+writes a stats table to the run summary — handy for workflows that react to
+bloom days or streak milestones.
+
 ## How it works
 
 - `src/garden.cjs` — a dependency-free renderer: contribution days in,
