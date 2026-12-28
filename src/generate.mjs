@@ -6,7 +6,7 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 
 const require = createRequire(import.meta.url);
-const { renderGardenSVG, validatePalette } = require('./garden.cjs');
+const { renderGardenSVG, validatePalette, absoluteLevel } = require('./garden.cjs');
 
 const username = process.env.INPUT_USERNAME || process.env.GITHUB_REPOSITORY_OWNER;
 const theme = process.env.INPUT_THEME || 'spring';
@@ -16,7 +16,11 @@ const token = process.env.INPUT_TOKEN || process.env.GITHUB_TOKEN;
 if (!username) { console.error('Missing username input.'); process.exit(1); }
 if (!token) { console.error('Missing token. Pass `token: ${{ github.token }}` (the default) or a PAT.'); process.exit(1); }
 
-const year = process.env.INPUT_YEAR ? parseInt(process.env.INPUT_YEAR, 10) : null;
+let year = process.env.INPUT_YEAR ? parseInt(process.env.INPUT_YEAR, 10) : null;
+if (year !== null && (!Number.isInteger(year) || year < 2008 || year > new Date().getUTCFullYear())) {
+  console.warn(`Ignoring invalid year "${process.env.INPUT_YEAR}" (expected 2008..${new Date().getUTCFullYear()}), using last 12 months.`);
+  year = null;
+}
 const range = year ? `(from: "${year}-01-01T00:00:00Z", to: "${year}-12-31T23:59:59Z")` : '';
 const query = `
   query($login: String!) {
@@ -77,8 +81,11 @@ const weeks = json.data.user.contributionsCollection.contributionCalendar.weeks;
 const days = weeks.flatMap(w => w.contributionDays).map(d => ({
   date: d.date,
   count: d.contributionCount,
-  // A truly prolific day grows into a tree.
-  level: d.contributionCount >= 20 ? 5 : (LEVEL[d.contributionLevel] ?? 0),
+  // scale:absolute uses fixed thresholds; quartile follows GitHub coloring.
+  // Either way, a truly prolific day (20+) grows into a tree.
+  level: process.env.INPUT_SCALE === 'absolute'
+    ? absoluteLevel(d.contributionCount)
+    : (d.contributionCount >= 20 ? 5 : (LEVEL[d.contributionLevel] ?? 0)),
 }));
 
 // Primary language decides the garden's accent flower color.
@@ -94,6 +101,7 @@ const topLang = [...langCounts.entries()].sort((a, b) => b[1].count - a[1].count
 const options = topLang ? { accent: topLang[1].color || undefined, language: topLang[0] } : {};
 options.type = process.env.INPUT_GARDEN_TYPE || 'flower';
 options.lang = process.env.INPUT_LANG || 'zh';
+if (year) options.period = options.lang === 'en' ? String(year) : `${year} 年`;
 if (process.env.INPUT_TIMEZONE) {
   try {
     options.today = new Intl.DateTimeFormat('en-CA', { timeZone: process.env.INPUT_TIMEZONE }).format(new Date());

@@ -78,6 +78,17 @@
     return out;
   }
 
+  /* Fixed thresholds for scale:absolute — comparable across people,
+     unlike GitHub's per-user quartile coloring. */
+  function absoluteLevel(count) {
+    if (!count || count <= 0) return 0;
+    if (count <= 2) return 1;
+    if (count <= 5) return 2;
+    if (count <= 9) return 3;
+    if (count <= 19) return 4;
+    return 5;
+  }
+
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function f(n) { return Math.round(n); } // integer coords: leaner SVG, identical at display size
 
@@ -321,27 +332,29 @@
     var lang = options.lang === 'en' ? 'en' : 'zh';
     var L = lang === 'en' ? {
       titles: { vegetable: "'s contribution vegetable patch", orchard: "'s contribution orchard", forest: "'s contribution forest", aquarium: "'s contribution aquarium", space: "'s space garden", flower: "'s contribution garden" },
-      stats: function (total, active, flowers, streak) { return total + ' contributions · ' + active + ' active days · ' + flowers + ' blooms · ' + streak + '-day streak'; },
+      stats: function (total, active, flowers, streak, period) { return (period ? period + ': ' : '') + total + ' contributions · ' + active + ' active days · ' + flowers + ' blooms · ' + streak + '-day streak'; },
       months: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
-      weekdays: ['Mon','','Wed','','Fri','','Sun'],
+      weekdays: ['Sun','','Tue','','Thu','','Sat'],
       badge: function (n) { return n + '-day streak · sunshine'; },
       footer: 'Contribution Garden · data: ', language: ' · main language ',
       today: ' (today)', contributions: ' contributions', aria: "'s contribution garden"
     } : {
       titles: { vegetable: ' 的贡献菜园', orchard: ' 的贡献果园', forest: ' 的贡献森林', aquarium: ' 的贡献水族馆', space: ' 的太空花园', flower: ' 的贡献花园' },
-      stats: function (total, active, flowers, streak) { return '过去一年 ' + total + ' 次贡献 · 活跃 ' + active + ' 天 · 开花 ' + flowers + ' 朵 · 当前连续 ' + streak + ' 天'; },
+      stats: function (total, active, flowers, streak, period) { return (period || '过去一年') + ' ' + total + ' 次贡献 · 活跃 ' + active + ' 天 · 开花 ' + flowers + ' 朵 · 当前连续 ' + streak + ' 天'; },
       months: ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'],
-      weekdays: ['一','','三','','五','','日'],
+      weekdays: ['日','','二','','四','','六'],
       badge: function (n) { return '连续 ' + n + ' 天 · 阳光正好'; },
       footer: 'Contribution Garden · 数据来源：', language: ' · 主力语言 ',
-      today: ' (today)', contributions: ' contributions', aria: ' 的贡献花园'
+      today: '（今天）', contributions: ' 次贡献', aria: ' 的贡献花园'
     };
+    if (['flower','vegetable','orchard','forest','aquarium','space'].indexOf(options.type) < 0) options.type = 'flower';
     themeName = resolveTheme(themeName, options.now);
     var base = options.palette || THEMES[themeName]; // community theme JSON
     var t = Object.assign({}, base, { flower: base.flower.slice() });
-    if (options.accent) t.flower[0] = options.accent; // primary-language flower color
+    if (options.accent && /^#[0-9a-fA-F]{3,8}$/.test(options.accent)) t.flower[0] = options.accent; // primary-language flower color
     var W = 980, H = 340;
-    var cols = Math.ceil(days.length / 7);
+    var firstDow = days.length ? new Date(days[0].date + 'T00:00:00Z').getUTCDay() : 0;
+    var cols = Math.ceil((days.length + firstDow) / 7);
     var gx = 64, gw = W - gx - 36, cw = gw / cols;
     var gy0 = 118, rowH = 26;
     var rnd = seededRand(username + '|' + themeName);
@@ -537,7 +550,7 @@
     });
     var colCells = [];
     days.forEach(function (day, idx) {
-      var col = Math.floor(idx / 7), row = idx % 7;
+      var col = Math.floor((idx + firstDow) / 7), row = (idx + firstDow) % 7;
       var x = gx + col * cw + cw / 2, gy = gy0 + row * rowH + 14;
       if (row === 0) {
         var m = parseInt(day.date.slice(5, 7), 10) - 1;
@@ -546,7 +559,7 @@
       var isToday = options.today ? day.date === options.today : idx === days.length - 1;
       if (!colCells[col]) colCells[col] = '';
       colCells[col] += '<g>' + ((day.count || 0) > 0 || isToday
-          ? '<title>' + esc(day.date) + (isToday ? L.today : '') + ' · ' + (day.count || 0) + '</title>' : '') +
+          ? '<title>' + esc(day.date) + (isToday ? L.today : '') + ' · ' + (day.count || 0) + L.contributions + '</title>' : '') +
         (isToday ? '<circle cx="' + f(x) + '" cy="' + f(gy - 6) + '" r="11" fill="none" stroke="' + t.sun + '" stroke-width="2" stroke-dasharray="3 3" opacity=".95"/>' : '') +
         plant(x, gy, Math.min(day.level, 5), t, rnd, options.type || 'flower') + '</g>';
     });
@@ -592,7 +605,7 @@
       '<rect width="' + W + '" height="' + H + '" rx="24" fill="url(#sky)"/>' + deco + hills +
       sproutIcon +
       '<text x="60" y="48" font-size="25" font-weight="700" fill="' + t.ink + '" ' + '>' + esc(username) + (L.titles[options.type] || L.titles.flower) + '</text>' +
-      '<text x="60" y="74" font-size="13.5" fill="' + t.muted + '" ' + '>' + L.stats(total, active, flowers, streak) + '</text>' +
+      '<text x="60" y="74" font-size="13.5" fill="' + t.muted + '" ' + '>' + L.stats(total, active, flowers, streak, options.period) + '</text>' +
       '<rect x="28" y="92" width="' + (W - 56) + '" height="216" rx="18" fill="' + t.panel + '"/>' +
       grid + cells + extras + fence + cat + badges +
       (streak >= 7
@@ -613,7 +626,7 @@
     return keys.every(function (k) { return color.test(palette[k] || ''); });
   }
 
-  var api = { THEMES: THEMES, validatePalette: validatePalette, demoDays: demoDays, renderGardenSVG: renderGardenSVG, seededRand: seededRand, resolveTheme: resolveTheme };
+  var api = { THEMES: THEMES, validatePalette: validatePalette, demoDays: demoDays, renderGardenSVG: renderGardenSVG, seededRand: seededRand, resolveTheme: resolveTheme, absoluteLevel: absoluteLevel };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.ContributionGarden = api;
 })(typeof window !== 'undefined' ? window : globalThis);

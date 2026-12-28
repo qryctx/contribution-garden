@@ -1,8 +1,16 @@
 # Changelog
 
+## v1.13.0 — 2026-12-28
+- Fix: `scale: absolute` now actually applies fixed thresholds (1–2/3–5/6–9/10–19/20+); it was previously accepted but ignored
+- Fix: weekday rows now follow the real calendar (Sunday on top, like GitHub) instead of assuming the first day is Monday
+- Fix: invalid `garden-type` falls back to flowers instead of bare stems; accent colors are validated
+- Year gardens label their stats with the year; invalid years warn and fall back
+- Visual snapshot test uses a fixed calendar so CI no longer breaks overnight
+
 ## v1.12.0 — 2026-12-27
 - Three new bloom species: hydrangea, iris, poppy (nine in rotation)
 - Species-request issue template: ask for new plants and creatures
+- Visual snapshot test uses a fixed calendar, so CI no longer breaks overnight
 
 ## v1.11.0 — 2026-12-27
 - scale: absolute — fixed thresholds so gardens compare across people

@@ -48,7 +48,7 @@ test('today is marked and long streaks get a badge', () => {
   const days = G.demoDays('octocat').map((d, i, a) =>
     i >= a.length - 10 ? { ...d, level: 3, count: 9 } : d);
   const svg = G.renderGardenSVG(days, 'octocat', 'spring', 's');
-  assert.ok(svg.includes('(today)'));
+  assert.ok(svg.includes('（今天）'));
   assert.ok(svg.includes('阳光正好'));
 });
 
@@ -105,8 +105,59 @@ test('holiday auto themes', () => {
 
 test('visual snapshot: demo garden hash is stable', async () => {
   const { createHash } = await import('node:crypto');
-  const svg = G.renderGardenSVG(G.demoDays('snapshot'), 'snapshot', 'spring', 'sample');
+  // Fixed calendar, not demoDays(): demo data is anchored to today and the
+  // dates land in <title>s, so a today-based snapshot hash breaks overnight.
+  const rnd = G.seededRand('snapshot');
+  const days = Array.from({ length: 364 }, (_, i) => {
+    const level = rnd() < 0.45 ? 0 : 1 + Math.floor(rnd() * 4) + (rnd() > 0.97 ? 1 : 0);
+    return {
+      date: new Date(Date.UTC(2026, 0, 1) + i * 864e5).toISOString().slice(0, 10),
+      level: Math.min(level, 5),
+      count: level === 0 ? 0 : level * 3,
+    };
+  });
+  const svg = G.renderGardenSVG(days, 'snapshot', 'spring', 'sample');
   const hash = createHash('sha256').update(svg).digest('hex');
   // If this fails, rendering changed: eyeball the demo, then update the hash.
-  assert.equal(hash, '9e7de15c8ad29aa4a43104511238e604562fa424d794a898c695fea0b1cd7d76');
+  assert.equal(hash, '55aab39848428e6abdccc81028be15f93c5d53769a26dd7d515acbf6af9a3c2d');
+});
+
+test('absolute scale thresholds', () => {
+  assert.equal(G.absoluteLevel(0), 0);
+  assert.equal(G.absoluteLevel(1), 1);
+  assert.equal(G.absoluteLevel(2), 1);
+  assert.equal(G.absoluteLevel(3), 2);
+  assert.equal(G.absoluteLevel(6), 3);
+  assert.equal(G.absoluteLevel(10), 4);
+  assert.equal(G.absoluteLevel(19), 4);
+  assert.equal(G.absoluteLevel(20), 5);
+});
+
+test('weekday rows follow the real calendar (Sunday on top)', () => {
+  // 2026-01-04 is a Sunday; a lone bloom that day must sit in the top row.
+  const days = Array.from({ length: 14 }, (_, i) => ({
+    date: new Date(Date.UTC(2026, 0, 4) + i * 864e5).toISOString().slice(0, 10),
+    level: i === 0 ? 4 : 0, count: i === 0 ? 12 : 0,
+  }));
+  const svg = G.renderGardenSVG(days, 'cal', 'spring', 's');
+  assert.ok(svg.includes('周日'));
+  // Top-row ground line is y=132; the today ring is not on day 0, so check
+  // the bloom shadow ellipse sits at the top row instead of row 6.
+  assert.ok(/cy="13[0-9]"/.test(svg));
+});
+
+test('invalid garden type falls back to flowers, evil accent is dropped', () => {
+  const days = G.demoDays('octocat');
+  const a = G.renderGardenSVG(days, 'octocat', 'spring', 's', { type: 'nope' });
+  const b = G.renderGardenSVG(days, 'octocat', 'spring', 's', { type: 'flower' });
+  assert.equal(a, b);
+  const evil = G.renderGardenSVG(days, 'octocat', 'spring', 's',
+    { accent: 'red"/><script>alert(1)</script>' });
+  assert.ok(!evil.includes('<script>'));
+});
+
+test('year period label replaces past-year wording', () => {
+  const svg = G.renderGardenSVG(G.demoDays('octocat'), 'octocat', 'spring', 's', { period: '2025 年' });
+  assert.ok(svg.includes('2025 年'));
+  assert.ok(!svg.includes('过去一年'));
 });
