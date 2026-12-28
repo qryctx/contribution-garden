@@ -40,7 +40,7 @@
 
   <div class="card">
     <div class="row">
-      <input id="user" type="text" value="qryctx" placeholder="输入 GitHub 用户名" aria-label="GitHub 用户名">
+      <input id="user" type="text" value="qryctx" placeholder="输入 GitHub 用户名（多人用逗号分隔 = 团队花园）" aria-label="GitHub 用户名">
       <button id="go">生成我的花园</button>
       <button id="demo" class="ghost">看示例花园</button>
     </div>
@@ -138,17 +138,28 @@ function shareUrl(){
   return location.origin+location.pathname+'?'+q.toString();
 }
 async function fetchDays(name){
-  const res=await fetch('https://github-contributions-api.jogruber.de/v4/'+encodeURIComponent(name)+'?y='+encodeURIComponent(yearSel));
-  if(!res.ok) throw new Error('fetch failed');
-  const data=await res.json();
-  return data.contributions.map(c=>({date:c.date,level:c.level,count:c.count}));
+  const names=name.split(',').map(x=>x.trim()).filter(Boolean);
+  const byDate=new Map();
+  for(const n of names){
+    const res=await fetch('https://github-contributions-api.jogruber.de/v4/'+encodeURIComponent(n)+'?y='+encodeURIComponent(yearSel));
+    if(!res.ok) throw new Error('fetch failed for '+n);
+    const data=await res.json();
+    for(const c of data.contributions){
+      const e=byDate.get(c.date)||{date:c.date,level:0,count:0};
+      e.count+=c.count; e.level=Math.max(e.level,c.level); byDate.set(c.date,e);
+    }
+  }
+  const factor=Math.sqrt(names.length);
+  return [...byDate.values()].sort((a,b)=>a.date<b.date?-1:1).map(d=>({
+    ...d, level:names.length>1?ContributionGarden.absoluteLevel(Math.round(d.count/factor)):d.level}));
 }
 function render(){
   const shown=scaleMode==='absolute'
     ? days.map(d=>({...d,level:ContributionGarden.absoluteLevel(d.count)}))
     : days.map(d=>({...d,level:d.count>=20?5:d.level}));
   const period=yearSel==='last'?undefined:(gardenLang==='en'?String(yearSel):yearSel+' 年');
-  svgText=ContributionGarden.renderGardenSVG(shown,username,theme,sourceLabel,{type:gardenType,lang:gardenLang,period});
+  const teamTitle=username.includes(',')?username.split(',').map(x=>x.trim()).join(' + ')+(gardenLang==='en'?"'s team garden":' 的团队花园'):undefined;
+  svgText=ContributionGarden.renderGardenSVG(shown,username,theme,sourceLabel,{type:gardenType,lang:gardenLang,period,title:teamTitle});
   $('#stage').innerHTML=svgText;
   $('#yaml').textContent=`name: Contribution Garden
 on:
@@ -182,7 +193,7 @@ jobs:
 }
 async function load(name,useDemo){
   username=(name||'').trim()||'qryctx';
-  if(!/^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$/.test(username)){
+  if(!username.split(',').every(u=>/^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$/.test(u.trim()))){
     $('#status').textContent='这不像一个 GitHub 用户名（字母、数字、连字符，最多 39 位）。';return;}
   $('#status').textContent='正在种花…';
   if(useDemo){days=ContributionGarden.demoDays(username);sourceLabel='示例数据（演示）';

@@ -86,7 +86,7 @@ test('palette validation rejects injection', () => {
 test('english garden and accent does not mutate theme', () => {
   const before = G.THEMES.spring.flower[0];
   const svg = G.renderGardenSVG(G.demoDays('octocat'), 'octocat', 'spring', 'sample', { lang: 'en', accent: '#123456' });
-  assert.ok(svg.includes("octocat's contribution garden"));
+  assert.ok(svg.includes("octocat&#39;s contribution garden"));
   assert.ok(svg.includes('contributions'));
   assert.equal(G.THEMES.spring.flower[0], before);
 });
@@ -160,4 +160,11 @@ test('year period label replaces past-year wording', () => {
   const svg = G.renderGardenSVG(G.demoDays('octocat'), 'octocat', 'spring', 's', { period: '2025 年' });
   assert.ok(svg.includes('2025 年'));
   assert.ok(!svg.includes('过去一年'));
+});
+
+test('custom title replaces the default heading', () => {
+  const svg = G.renderGardenSVG(G.demoDays('alice'), 'alice,bob', 'spring', 's',
+    { title: 'alice + bob 的团队花园' });
+  assert.ok(svg.includes('alice + bob 的团队花园'));
+  assert.ok(!svg.includes('alice,bob 的贡献花园'));
 });

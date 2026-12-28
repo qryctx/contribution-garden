@@ -9,6 +9,7 @@ const require = createRequire(import.meta.url);
 const { renderGardenSVG, validatePalette, absoluteLevel } = require('./garden.cjs');
 
 const username = process.env.INPUT_USERNAME || process.env.GITHUB_REPOSITORY_OWNER;
+const usernames = (username || '').split(',').map(u => u.trim()).filter(Boolean);
 const theme = process.env.INPUT_THEME || 'spring';
 const output = process.env.INPUT_OUTPUT || 'garden.svg';
 const token = process.env.INPUT_TOKEN || process.env.GITHUB_TOKEN;
@@ -38,59 +39,79 @@ const query = `
     }
   }`;
 
-// One GraphQL request, retried on transient failures so a flaky morning
-// doesn't leave yesterday's garden up.
-let res;
-for (let attempt = 1; attempt <= 3; attempt++) {
-  try {
-    res = await fetch('https://api.github.com/graphql', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
-        'User-Agent': 'contribution-garden',
-      },
-      body: JSON.stringify({ query, variables: { login: username } }),
-      signal: AbortSignal.timeout(15000),
-    });
-    if (res.ok || res.status < 500) break;
-    console.warn(`GitHub GraphQL ${res.status}, retrying (${attempt}/3)…`);
-  } catch (e) {
-    if (attempt === 3) { console.error(`Network error talking to GitHub: ${e.message}`); process.exit(1); }
-    console.warn(`Network hiccup (${e.message}), retrying (${attempt}/3)…`);
+// One GraphQL request per gardener, retried on transient failures so a
+// flaky morning doesn't leave yesterday's garden up.
+async function fetchUser(login) {
+  let res;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      res = await fetch('https://api.github.com/graphql', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+          'User-Agent': 'contribution-garden',
+        },
+        body: JSON.stringify({ query, variables: { login } }),
+        signal: AbortSignal.timeout(15000),
+      });
+      if (res.ok || res.status < 500) break;
+      console.warn(`GitHub GraphQL ${res.status} for ${login}, retrying (${attempt}/3)…`);
+    } catch (e) {
+      if (attempt === 3) { console.error(`Network error talking to GitHub: ${e.message}`); process.exit(1); }
+      console.warn(`Network hiccup (${e.message}), retrying (${attempt}/3)…`);
+    }
+    await new Promise(r => setTimeout(r, attempt * 2000));
   }
-  await new Promise(r => setTimeout(r, attempt * 2000));
+  if (!res.ok) {
+    console.error(`GitHub GraphQL request failed for ${login}: ${res.status} ${await res.text()}`);
+    process.exit(1);
+  }
+  const json = await res.json();
+  if (json.errors?.length) {
+    console.error('GitHub GraphQL errors:', JSON.stringify(json.errors));
+    process.exit(1);
+  }
+  if (!json.data?.user) {
+    console.error(`GitHub user "${login}" not found (or token cannot see them).`);
+    process.exit(1);
+  }
+  return json.data.user;
 }
 
-if (!res.ok) {
-  console.error(`GitHub GraphQL request failed: ${res.status} ${await res.text()}`);
-  process.exit(1);
-}
-const json = await res.json();
-if (json.errors?.length) {
-  console.error('GitHub GraphQL errors:', JSON.stringify(json.errors));
-  process.exit(1);
-}
+const users = [];
+for (const login of usernames) users.push(await fetchUser(login));
+const json = { data: { user: users[0] } };
 
 const LEVEL = { NONE: 0, FIRST_QUARTILE: 1, SECOND_QUARTILE: 2, THIRD_QUARTILE: 3, FOURTH_QUARTILE: 4 };
-if (!json.data?.user) {
-  console.error(`GitHub user "${username}" not found (or token cannot see them).`);
-  process.exit(1);
+// Merge every gardener's calendar by date. A team garden levels by fixed
+// thresholds on count / sqrt(members), so bigger teams bloom more without
+// every day becoming a tree.
+const byDate = new Map();
+for (const user of users) {
+  for (const week of user.contributionsCollection.contributionCalendar.weeks) {
+    for (const d of week.contributionDays) {
+      const entry = byDate.get(d.date) ?? { date: d.date, count: 0, level: 0 };
+      entry.count += d.contributionCount;
+      entry.level = Math.max(entry.level, LEVEL[d.contributionLevel] ?? 0);
+      byDate.set(d.date, entry);
+    }
+  }
 }
-const weeks = json.data.user.contributionsCollection.contributionCalendar.weeks;
-const days = weeks.flatMap(w => w.contributionDays).map(d => ({
+const teamFactor = Math.sqrt(users.length);
+const days = [...byDate.values()].sort((a, b) => a.date < b.date ? -1 : 1).map(d => ({
   date: d.date,
-  count: d.contributionCount,
-  // scale:absolute uses fixed thresholds; quartile follows GitHub coloring.
-  // Either way, a truly prolific day (20+) grows into a tree.
-  level: process.env.INPUT_SCALE === 'absolute'
-    ? absoluteLevel(d.contributionCount)
-    : (d.contributionCount >= 20 ? 5 : (LEVEL[d.contributionLevel] ?? 0)),
+  count: d.count,
+  // scale:absolute (and any team garden) uses fixed thresholds; a solo
+  // quartile garden follows GitHub coloring. 20+ solo grows a tree.
+  level: (process.env.INPUT_SCALE === 'absolute' || users.length > 1)
+    ? absoluteLevel(Math.round(d.count / teamFactor))
+    : (d.count >= 20 ? 5 : d.level),
 }));
 
 // Primary language decides the garden's accent flower color.
 const langCounts = new Map();
-for (const repo of json.data.user.repositories?.nodes ?? []) {
+for (const repo of users.flatMap(u => u.repositories?.nodes ?? [])) {
   const lang = repo.primaryLanguage;
   if (lang?.name) {
     const entry = langCounts.get(lang.name) ?? { count: 0, color: lang.color };
@@ -101,6 +122,8 @@ const topLang = [...langCounts.entries()].sort((a, b) => b[1].count - a[1].count
 const options = topLang ? { accent: topLang[1].color || undefined, language: topLang[0] } : {};
 options.type = process.env.INPUT_GARDEN_TYPE || 'flower';
 options.lang = process.env.INPUT_LANG || 'zh';
+if (process.env.INPUT_TITLE) options.title = process.env.INPUT_TITLE;
+else if (users.length > 1) options.title = usernames.join(' + ') + (options.lang === 'en' ? "'s team garden" : ' 的团队花园');
 if (year) options.period = options.lang === 'en' ? String(year) : `${year} 年`;
 if (process.env.INPUT_TIMEZONE) {
   try {

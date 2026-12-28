@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.15.0 — 2026-12-28
+- Team gardens: comma-separated `username: alice,bob,carol` merges calendars by date, levels by fixed thresholds scaled by sqrt(team size)
+- New `title` input for a custom garden heading
+- Generator supports team input too; garden wall (docs/WALL.md) for real gardens in the wild
+
 ## v1.14.0 — 2026-12-28
 - Generator: scale toggle (quartile/absolute), year picker, dark-twin toggle
 - Generator: copied Action config now includes dark-output, timezone (auto-detected), scale/year, concurrency and rebase-before-push

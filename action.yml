@@ -7,9 +7,13 @@ branding:
 
 inputs:
   username:
-    description: GitHub username whose garden to grow (defaults to the repository owner)
+    description: "GitHub username, or comma-separated usernames for a team garden (defaults to the repository owner)"
     required: false
     default: ${{ github.repository_owner }}
+  title:
+    description: "Optional garden heading (default: username, or the team list for comma-separated usernames)"
+    required: false
+    default: ""
   theme:
     description: "Garden theme: auto (by season), spring, summer, autumn, winter, night, or a community theme id"
     required: false
@@ -54,6 +58,7 @@ runs:
       shell: bash
       env:
         INPUT_USERNAME: ${{ inputs.username }}
+        INPUT_TITLE: ${{ inputs.title }}
         INPUT_THEME: ${{ inputs.theme }}
         INPUT_GARDEN_TYPE: ${{ inputs.garden-type }}
         INPUT_LANG: ${{ inputs.lang }}

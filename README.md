@@ -129,11 +129,28 @@ Want your own style in everyone's README? A theme is a single JSON palette
 file. See the [theme gallery & 5-minute guide](docs/THEMES.md) — your name
 stays on your theme forever.
 
+## Team gardens 👥
+
+Pass comma-separated usernames and the whole crew grows one plot together —
+counts merge by date and levels use fixed thresholds scaled by team size:
+
+```yaml
+with:
+  username: alice,bob,carol
+  title: "Our team's garden"   # optional heading
+```
+
+## Garden wall 🌻
+
+See real gardens in the wild — and add yours — on the
+[garden wall](docs/WALL.md).
+
 ## Options
 
 | Input | Default | Description |
 |---|---|---|
-| `username` | repository owner | Whose garden to grow |
+| `username` | repository owner | Whose garden to grow; comma-separated for a team garden |
+| `title` | username / team list | Optional garden heading |
 | `scale` | `quartile` | `quartile` (GitHub coloring) / `absolute` (fixed thresholds 1–2/3–5/6–9/10–19/20+, comparable across people) |
 | `year` | last 12 months | e.g. `2025` — grow a specific year's garden |
 | `lang` | `zh` | `zh` / `en` — language inside the garden |

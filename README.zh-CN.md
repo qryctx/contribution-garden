@@ -121,11 +121,26 @@ Actions 生长，每天自动更新。
 想让自己的风格出现在大家的 README 里？一个主题只是一个 JSON 配色文件，
 看[主题画廊与 5 分钟投稿指南](docs/THEMES.md)——你的名字会一直留在主题上。
 
+## 团队花园 👥
+
+用户名用逗号分隔，整个团队合种一片：贡献按日期合并，等级用按人数缩放的固定阈值。
+
+```yaml
+with:
+  username: alice,bob,carol
+  title: "我们团队的花园"   # 可选标题
+```
+
+## 花园墙 🌻
+
+看看真实的花园，也可以把你的挂上去：[花园墙](docs/WALL.md)。
+
 ## 选项
 
 | 输入 | 默认 | 说明 |
 |---|---|---|
-| `username` | 仓库所有者 | 为谁种花园 |
+| `username` | 仓库所有者 | 为谁种花园；逗号分隔即团队花园 |
+| `title` | 用户名 / 团队名单 | 可选的花园标题 |
 | `garden-type` | `flower` | `flower` / `vegetable` / `orchard` / `forest` / `aquarium` / `space` |
 | `dark-output` | — | 可选的夜晚版双生图路径，配合 `<picture>` 深色模式 |
 | `scale` | `quartile` | `quartile`（GitHub 配色）/ `absolute`（固定阈值 1–2/3–5/6–9/10–19/20+，可跨人比较） |

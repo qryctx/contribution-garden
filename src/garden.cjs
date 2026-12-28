@@ -588,7 +588,8 @@
         '<text x="' + bx3 + '" y="331" font-size="13" text-anchor="middle">' + b[0] + '</text></g>';
     }).join('');
 
-    return '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + esc(username) + L.aria + '"><title>' + esc(username) + L.aria + '</title>' +
+    var heading = options.title || (username + (L.titles[options.type] || L.titles.flower));
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + esc(heading) + '"><title>' + esc(heading) + '</title>' +
       '<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + t.sky[0] + '"/><stop offset="1" stop-color="' + t.sky[1] + '"/></linearGradient></defs>' +
       '<style>text{font-family:\'PingFang SC\',\'Microsoft YaHei\',\'Noto Sans CJK SC\',system-ui,sans-serif}' +
       '.sway{animation:sway 4.6s ease-in-out infinite alternate;transform-origin:var(--o);will-change:transform}' +
@@ -604,7 +605,7 @@
       '</style>' +
       '<rect width="' + W + '" height="' + H + '" rx="24" fill="url(#sky)"/>' + deco + hills +
       sproutIcon +
-      '<text x="60" y="48" font-size="25" font-weight="700" fill="' + t.ink + '" ' + '>' + esc(username) + (L.titles[options.type] || L.titles.flower) + '</text>' +
+      '<text x="60" y="48" font-size="25" font-weight="700" fill="' + t.ink + '" ' + '>' + esc(heading) + '</text>' +
       '<text x="60" y="74" font-size="13.5" fill="' + t.muted + '" ' + '>' + L.stats(total, active, flowers, streak, options.period) + '</text>' +
       '<rect x="28" y="92" width="' + (W - 56) + '" height="216" rx="18" fill="' + t.panel + '"/>' +
       grid + cells + extras + fence + cat + badges +
