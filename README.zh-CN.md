@@ -30,6 +30,12 @@
 
 ## 快速开始（2 分钟）
 
+最快的方式：打开[在线生成器](https://qryctx.github.io/contribution-garden/)，
+输入用户名、选好样式，点 **🚀 一键装到我的主页仓库**——GitHub 会打开你的
+主页仓库并预填好 workflow，点 Commit 即可。
+
+也可以手动来：
+
 1. 在你的**主页仓库**（`你的用户名/你的用户名`）里添加
    `.github/workflows/garden.yml`：
 
@@ -40,6 +46,9 @@
      workflow_dispatch:
    permissions:
      contents: write
+   concurrency:
+     group: contribution-garden
+     cancel-in-progress: false
    jobs:
      garden:
        runs-on: ubuntu-latest
@@ -48,19 +57,24 @@
          - uses: qryctx/contribution-garden@v1
            with:
              theme: auto     # auto（随季节）| spring | summer | autumn | winter | night
+             dark-output: garden-dark.svg
          - run: |
              git config user.name "github-actions[bot]"
              git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-             git add garden.svg
+             git add garden.svg garden-dark.svg
              git commit -m "🌱 garden update" || exit 0
+             git pull --rebase origin "${{ github.ref_name }}" || true
              git push
    ```
 
 2. 在 **Actions** 页手动运行一次（或等每天定时自动运行）。
-3. 在主页 README 里加一行：
+3. 在主页 README 里加上（自动跟随访客的深/浅色主题）：
 
-   ```markdown
-   ![我的贡献花园](garden.svg)
+   ```html
+   <picture>
+     <source media="(prefers-color-scheme: dark)" srcset="garden-dark.svg">
+     <img alt="我的贡献花园" src="garden.svg">
+   </picture>
    ```
 
 完成。不需要服务器、不需要注册——花园在你自己的仓库里用 GitHub

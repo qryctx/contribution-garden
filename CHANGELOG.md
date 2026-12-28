@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.17.0 — 2026-12-28
+- One-click install: the generator's 🚀 button opens your profile repo with the workflow pre-filled (filename/value/message), plus a 3-step guide
+- Fix: copied config for team gardens now carries the comma-separated usernames instead of only the repo owner
+- Fix: example workflows rebase onto the actual branch (`github.ref_name`) instead of assuming `main`; README quick-starts synced with the generator (concurrency guard, dark twin)
+- Fix: "demo garden" no longer leaves the generate button disabled
+
 ## v1.16.0 — 2026-12-28
 - Accessibility: every theme's text now meets WCAG AA contrast on the sky (muted text darkened where needed), guarded by a test
 - Action outputs (total / active-days / blooms / streak) + run summary stats table

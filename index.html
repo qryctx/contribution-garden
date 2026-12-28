@@ -96,7 +96,18 @@
       <h3>怎么让它每天自动更新？</h3>
       <p class="note">它是一个 GitHub Action：每天定时读取你的贡献数据，重新生成 <code>garden.svg</code> 并提交回你的主页仓库。README 里只需一行图片引用，花园就会自己生长、开花、过冬。</p>
       <pre id="yaml"></pre>
-      <button id="copyYaml" class="ghost">复制 Action 配置</button>
+      <div class="row">
+        <button id="install">🚀 一键装到我的主页仓库</button>
+        <button id="copyYaml" class="ghost">复制 Action 配置</button>
+      </div>
+      <p class="note" style="margin-top:12px">
+        三步种好：<b>①</b> 点上面按钮，GitHub 会打开你的主页仓库并预填好
+        <code>.github/workflows/garden.yml</code>，点 Commit 即可；
+        <b>②</b> 到仓库的 Actions 页手动运行一次 Contribution Garden；
+        <b>③</b> 把上面的 README 嵌入代码（或深色模式代码）粘进主页 README。<br>
+        还没有主页仓库？先建一个和用户名同名的仓库（<code>用户名/用户名</code>）并勾选 README。
+        如果一键按钮打不开（默认分支不是 main 等），用「复制 Action 配置」手动粘贴也一样。
+      </p>
     </div>
     <div class="card">
       <h3>玩法设计（让用户天天想回来）</h3>
@@ -179,7 +190,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: qryctx/contribution-garden@v1
         with:
-          username: \${{ github.repository_owner }}
+          username: ${username.includes(',')?username:'\${{ github.repository_owner }}'}
           theme: ${theme}
           garden-type: ${gardenType}
           lang: ${gardenLang}
@@ -190,7 +201,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add garden.svg${darkTwin?' garden-dark.svg':''}
           git commit -m "🌱 garden update" || exit 0
-          git pull --rebase origin main || true
+          git pull --rebase origin "\${{ github.ref_name }}" || true
           git push`;
 }
 async function load(name,useDemo){
@@ -200,7 +211,8 @@ async function load(name,useDemo){
   $('#status').textContent='正在种花…';
   $('#go').disabled=true; $('#go').textContent='种花中…';
   if(useDemo){days=ContributionGarden.demoDays(username);sourceLabel='示例数据（演示）';
-    $('#status').textContent='当前是示例花园，输入你的 GitHub 用户名生成真实花园。';render();return;}
+    $('#status').textContent='当前是示例花园，输入你的 GitHub 用户名生成真实花园。';render();
+    $('#go').disabled=false; $('#go').textContent='生成我的花园';return;}
   try{days=await fetchDays(username);sourceLabel='GitHub 公开贡献数据';
     $('#status').textContent='已生成 '+username+' 的真实贡献花园。';}
   catch(e){days=ContributionGarden.demoDays(username);sourceLabel='示例数据（真实数据读取失败）';
@@ -232,6 +244,12 @@ $('#yearSel').onchange=e=>{yearSel=e.target.value;load(username,false);};
 $('#copyPicture').onclick=()=>copyText(`<picture>\n  <source media="(prefers-color-scheme: dark)" srcset="garden-dark.svg">\n  <img alt="${username} 的贡献花园" src="garden.svg">\n</picture>\n\n🌱 由 [Contribution Garden](https://github.com/qryctx/contribution-garden) 生成`,'深色模式代码已复制（记得在 Action 配置里开启 dark-output）。');
 $('#copyLink').onclick=()=>copyText(shareUrl(),'分享链接已复制，打开就是这片花园的配置。');
 $('#copyYaml').onclick=()=>copyText($('#yaml').textContent,'Action 配置已复制。');
+$('#install').onclick=()=>{
+  const owner=username.split(',')[0].trim();
+  const q=new URLSearchParams({filename:'.github/workflows/garden.yml',value:$('#yaml').textContent+'\n',message:'🌱 Add Contribution Garden workflow'});
+  window.open('https://github.com/'+encodeURIComponent(owner)+'/'+encodeURIComponent(owner)+'/new/main?'+q.toString(),'_blank');
+  $('#status').textContent='已打开 GitHub：确认内容后点 Commit，再到 Actions 页运行一次，最后把 README 代码粘进主页。';
+};
 syncButtons();
 load(username,false);
 </script>

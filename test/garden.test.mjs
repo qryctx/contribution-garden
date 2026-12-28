@@ -187,3 +187,17 @@ test('theme text meets WCAG AA contrast on the sky', () => {
     }
   }
 });
+
+test('install snippets stay consistent and branch-safe', async () => {
+  const { readFile } = await import('node:fs/promises');
+  for (const file of ['README.md', 'README.zh-CN.md', 'examples/workflow.yml', 'index.html']) {
+    const text = await readFile(new URL('../' + file, import.meta.url), 'utf8');
+    assert.ok(!text.includes('git pull --rebase origin main'), `${file} assumes main branch`);
+    assert.ok(text.includes('github.ref_name'), `${file} rebases onto the real branch`);
+    assert.ok(text.includes('concurrency'), `${file} has the concurrency guard`);
+    assert.ok(text.includes('dark-output'), `${file} enables the dark twin`);
+  }
+  const page = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(page.includes("filename:'.github/workflows/garden.yml'"), 'one-click install prefills the workflow file');
+  assert.ok(page.includes("username.includes(',')?username"), 'team config carries all usernames');
+});

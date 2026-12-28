@@ -30,6 +30,12 @@ simply rests — no punishment, just a gentle reminder to come back and water it
 
 ## Quick start (2 minutes)
 
+Fastest: open the [live generator](https://qryctx.github.io/contribution-garden/),
+type your username, pick a look, and click **🚀 Install to my profile repo** —
+GitHub opens your profile repository with the workflow pre-filled; just commit.
+
+Or do it by hand:
+
 1. In your **profile repository** (`your-username/your-username`), add this
    workflow as `.github/workflows/garden.yml`:
 
@@ -40,6 +46,9 @@ simply rests — no punishment, just a gentle reminder to come back and water it
      workflow_dispatch:
    permissions:
      contents: write
+   concurrency:
+     group: contribution-garden
+     cancel-in-progress: false
    jobs:
      garden:
        runs-on: ubuntu-latest
@@ -48,19 +57,24 @@ simply rests — no punishment, just a gentle reminder to come back and water it
          - uses: qryctx/contribution-garden@v1
            with:
              theme: auto     # auto (by season) | spring | summer | autumn | winter | night
+             dark-output: garden-dark.svg
          - run: |
              git config user.name "github-actions[bot]"
              git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-             git add garden.svg
+             git add garden.svg garden-dark.svg
              git commit -m "🌱 garden update" || exit 0
+             git pull --rebase origin "${{ github.ref_name }}" || true
              git push
    ```
 
 2. Run it once from the **Actions** tab (or wait for the daily schedule).
-3. Add one line to your profile README:
+3. Add this to your profile README (follows the reader's dark/light theme):
 
-   ```markdown
-   ![My contribution garden](garden.svg)
+   ```html
+   <picture>
+     <source media="(prefers-color-scheme: dark)" srcset="garden-dark.svg">
+     <img alt="My contribution garden" src="garden.svg">
+   </picture>
    ```
 
 That's it. No server, no sign-up — the garden grows inside your own repo
