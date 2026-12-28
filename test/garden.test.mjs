@@ -200,4 +200,8 @@ test('install snippets stay consistent and branch-safe', async () => {
   const page = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   assert.ok(page.includes("filename:'.github/workflows/garden.yml'"), 'one-click install prefills the workflow file');
   assert.ok(page.includes("username.includes(',')?username"), 'team config carries all usernames');
+  assert.ok(page.includes('api.github.com/repos/'), 'one-click install checks the profile repo first');
+  assert.ok(page.includes('repo.default_branch'), 'one-click install uses the real default branch, not main');
+  assert.ok(page.includes("https://github.com/new?"), 'no profile repo yet routes to the pre-filled create-repo form');
+  assert.ok(!page.includes("'/new/main?'"), 'one-click install no longer hard-codes the main branch');
 });

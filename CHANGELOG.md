@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.18.0 — 2026-12-28
+- One-click install now checks your profile repo first: it uses your real default branch (not a hard-coded `main`), and if you have no profile repo yet it opens GitHub's create-repo form with the name pre-filled instead of dead-ending on a 404
+- Generator invites new gardeners onto the garden wall after installing
+
 ## v1.17.0 — 2026-12-28
 - One-click install: the generator's 🚀 button opens your profile repo with the workflow pre-filled (filename/value/message), plus a 3-step guide
 - Fix: copied config for team gardens now carries the comma-separated usernames instead of only the repo owner

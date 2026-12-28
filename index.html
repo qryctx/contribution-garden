@@ -105,8 +105,8 @@
         <code>.github/workflows/garden.yml</code>，点 Commit 即可；
         <b>②</b> 到仓库的 Actions 页手动运行一次 Contribution Garden；
         <b>③</b> 把上面的 README 嵌入代码（或深色模式代码）粘进主页 README。<br>
-        还没有主页仓库？先建一个和用户名同名的仓库（<code>用户名/用户名</code>）并勾选 README。
-        如果一键按钮打不开（默认分支不是 main 等），用「复制 Action 配置」手动粘贴也一样。
+        还没有主页仓库？点一键安装会自动打开 GitHub 建仓页（仓库名已预填，记得勾选 Add a README file），建好后回来再点一次。默认分支不是 main 也没关系，按钮会先查你的真实默认分支。
+        种好后欢迎把花园挂上<a href="https://github.com/qryctx/contribution-garden/blob/main/docs/WALL.md" target="_blank" rel="noopener">花园墙 🌻</a>。
       </p>
     </div>
     <div class="card">
@@ -244,10 +244,25 @@ $('#yearSel').onchange=e=>{yearSel=e.target.value;load(username,false);};
 $('#copyPicture').onclick=()=>copyText(`<picture>\n  <source media="(prefers-color-scheme: dark)" srcset="garden-dark.svg">\n  <img alt="${username} 的贡献花园" src="garden.svg">\n</picture>\n\n🌱 由 [Contribution Garden](https://github.com/qryctx/contribution-garden) 生成`,'深色模式代码已复制（记得在 Action 配置里开启 dark-output）。');
 $('#copyLink').onclick=()=>copyText(shareUrl(),'分享链接已复制，打开就是这片花园的配置。');
 $('#copyYaml').onclick=()=>copyText($('#yaml').textContent,'Action 配置已复制。');
-$('#install').onclick=()=>{
+$('#install').onclick=async()=>{
   const owner=username.split(',')[0].trim();
+  const tab=window.open('about:blank','_blank'); // open synchronously so popup blockers allow it
   const q=new URLSearchParams({filename:'.github/workflows/garden.yml',value:$('#yaml').textContent+'\n',message:'🌱 Add Contribution Garden workflow'});
-  window.open('https://github.com/'+encodeURIComponent(owner)+'/'+encodeURIComponent(owner)+'/new/main?'+q.toString(),'_blank');
+  const go=url=>{ if(tab) tab.location=url; else window.open(url,'_blank'); };
+  let branch='main';
+  try{
+    const res=await fetch('https://api.github.com/repos/'+encodeURIComponent(owner)+'/'+encodeURIComponent(owner));
+    if(res.status===404){
+      // No profile repo yet: pre-fill GitHub's create-repo form instead of dead-ending on a 404.
+      const create=new URLSearchParams({name:owner,visibility:'public',description:'🌱 My GitHub profile'});
+      go('https://github.com/new?'+create.toString());
+      $('#status').textContent='你还没有主页仓库：已打开 GitHub 建仓页（仓库名已预填，记得勾选 Add a README file），建好后回来再点一次一键安装。';
+      return;
+    }
+    if(res.ok){ const repo=await res.json(); if(repo.default_branch) branch=repo.default_branch; }
+  }catch(e){ /* API unreachable/rate-limited: fall back to main, as before */ }
+  const branchPath=branch.split('/').map(encodeURIComponent).join('/');
+  go('https://github.com/'+encodeURIComponent(owner)+'/'+encodeURIComponent(owner)+'/new/'+branchPath+'?'+q.toString());
   $('#status').textContent='已打开 GitHub：确认内容后点 Commit，再到 Actions 页运行一次，最后把 README 代码粘进主页。';
 };
 syncButtons();

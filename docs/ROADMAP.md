@@ -32,7 +32,7 @@ not features.
 ### P1 — Retention & sharing
 - [ ] Milestone moments worth screenshotting (first tree, 100-day streak)
       with a share caption in the run summary
-- [ ] Garden wall growth: invite every new user from the generator
+- [x] Garden wall growth: invite every new user from the generator
 - [ ] Theme gallery with previews sorted by community submissions
 
 ### P2 — New surfaces
