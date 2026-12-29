@@ -155,6 +155,21 @@ with:
   title: "Our team's garden"   # optional heading
 ```
 
+## Org gardens 🏢
+
+One plot for a whole organization — members are fetched automatically
+(first 50 visible members, so API cost stays bounded) and merged like a
+team garden:
+
+```yaml
+with:
+  org: your-org
+  title: "Our org garden"   # optional heading
+```
+
+The default token sees public members; pass a PAT with `read:org` to
+include private members.
+
 ## Garden wall 🌻
 
 See real gardens in the wild — and add yours — on the
@@ -165,6 +180,7 @@ See real gardens in the wild — and add yours — on the
 | Input | Default | Description |
 |---|---|---|
 | `username` | repository owner | Whose garden to grow; comma-separated for a team garden |
+| `org` | — | Organization login: one garden for the whole org (first 50 visible members; overrides `username`) |
 | `title` | username / team list | Optional garden heading |
 | `scale` | `quartile` | `quartile` (GitHub coloring) / `absolute` (fixed thresholds 1–2/3–5/6–9/10–19/20+, comparable across people) |
 | `year` | last 12 months | e.g. `2025` — grow a specific year's garden |

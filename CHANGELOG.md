@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.21.0 — 2026-12-29
+- Org gardens: new `org:` input grows one plot for a whole GitHub organization — members fetched via GraphQL, merged like a team garden, capped at the first 50 visible members so API cost stays bounded (default token sees public members; PAT with `read:org` includes private ones)
+- Member logins are validated/deduped before planting; run summary and share caption name the org
+
 ## v1.20.0 — 2026-12-29
 - Theme gallery (docs/gallery.html, live on Pages): all 16 themes previewed with the same sample garden, community submissions first, then seasons and holiday editions; each card copies its `theme:` line or opens the generator pre-set to that theme
 - Previews render lazily as they scroll into view, so 16 animated SVGs never jank the page; zero tracking, zero external scripts

@@ -10,6 +10,10 @@ inputs:
     description: "GitHub username, or comma-separated usernames for a team garden (defaults to the repository owner)"
     required: false
     default: ${{ github.repository_owner }}
+  org:
+    description: "GitHub organization login: grow one garden for the whole org (first 50 visible members; overrides username)"
+    required: false
+    default: ""
   title:
     description: "Optional garden heading (default: username, or the team list for comma-separated usernames)"
     required: false
@@ -76,6 +80,7 @@ runs:
       shell: bash
       env:
         INPUT_USERNAME: ${{ inputs.username }}
+        INPUT_ORG: ${{ inputs.org }}
         INPUT_TITLE: ${{ inputs.title }}
         INPUT_THEME: ${{ inputs.theme }}
         INPUT_GARDEN_TYPE: ${{ inputs.garden-type }}

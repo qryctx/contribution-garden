@@ -257,3 +257,21 @@ test('theme gallery lists every theme, community first, no tracking', async () =
   assert.ok(!/https:\/\/(?!qryctx\.github\.io|github\.com\/qryctx)/.test(page.replace(/<a [^>]*>/g, '')),
     'no external scripts or trackers');
 });
+
+test('org members are validated, deduped and capped', async () => {
+  const nodes = [{ login: 'alice' }, { login: 'Alice' }, { login: 'bob-1' },
+    { login: '-bad' }, { login: 'bad-' }, { login: 'a b' }, { login: '' }, null, {}];
+  assert.deepEqual(G.orgMembers(nodes), ['alice', 'bob-1']);
+  const many = Array.from({ length: 80 }, (_, i) => ({ login: 'user' + i }));
+  assert.equal(G.orgMembers(many).length, G.ORG_MEMBER_CAP);
+  assert.equal(G.ORG_MEMBER_CAP, 50);
+  assert.equal(G.orgTitle('acme', 'en'), "acme's org garden");
+  assert.equal(G.orgTitle('acme', 'zh'), 'acme 的组织花园');
+  // Seam guard: the org option exists in action.yml and reaches generate.mjs.
+  const { readFileSync } = await import('node:fs');
+  const action = readFileSync(new URL('../action.yml', import.meta.url), 'utf8');
+  const gen = readFileSync(new URL('../src/generate.mjs', import.meta.url), 'utf8');
+  assert.ok(action.includes('INPUT_ORG: ${{ inputs.org }}'), 'action passes org through');
+  assert.ok(gen.includes('membersWithRole'), 'generator fetches org members');
+  assert.ok(gen.includes('orgMembers(members.nodes)'), 'generator caps/validates members');
+});

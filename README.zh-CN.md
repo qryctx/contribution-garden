@@ -145,6 +145,19 @@ with:
   title: "我们团队的花园"   # 可选标题
 ```
 
+## 组织花园 🏢
+
+整个组织合种一片：成员自动拉取（前 50 位可见成员，API 成本有界），
+合并方式与团队花园相同：
+
+```yaml
+with:
+  org: your-org
+  title: "我们组织的花园"   # 可选标题
+```
+
+默认 token 只能看到公开成员；传入带 `read:org` 权限的 PAT 可包含私有成员。
+
 ## 花园墙 🌻
 
 看看真实的花园，也可以把你的挂上去：[花园墙](docs/WALL.md)。
@@ -154,6 +167,7 @@ with:
 | 输入 | 默认 | 说明 |
 |---|---|---|
 | `username` | 仓库所有者 | 为谁种花园；逗号分隔即团队花园 |
+| `org` | — | 组织名：整个组织合种一片（前 50 位可见成员；优先于 `username`） |
 | `title` | 用户名 / 团队名单 | 可选的花园标题 |
 | `garden-type` | `flower` | `flower` / `vegetable` / `orchard` / `forest` / `aquarium` / `space` |
 | `dark-output` | — | 可选的夜晚版双生图路径，配合 `<picture>` 深色模式 |

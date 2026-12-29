@@ -15,4 +15,4 @@ Add yourself with a pull request — one row, your garden image, a link home.
 3. That's it — your garden on this wall stays alive on its own. 🌱
 
 Team gardens welcome too: `username: alice,bob,carol` merges a whole crew
-into one plot.
+into one plot — or `org: your-org` plants the whole organization at once.

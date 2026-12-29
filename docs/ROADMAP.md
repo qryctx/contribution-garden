@@ -4,7 +4,7 @@ Where Contribution Garden stands and what comes next. Honest version:
 the product is feature-complete for v1; the bottleneck now is discovery,
 not features.
 
-## Shipped (v1.20)
+## Shipped (v1.21)
 
 - **Renderer** — dependency-free animated SVG, 9 bloom species, 6 garden
   types (flower/vegetable/orchard/forest/aquarium/space), growing cat,
@@ -37,7 +37,8 @@ not features.
       copy-the-config + open-in-generator per theme (v1.20)
 
 ### P2 — New surfaces
-- [ ] Org gardens (whole organization in one plot)
+- [x] Org gardens (whole organization in one plot, first 50 visible
+      members, API cost bounded) (v1.21)
 - [ ] Static PNG output option for places SVG animation can't go
 - [ ] More species via community requests
 

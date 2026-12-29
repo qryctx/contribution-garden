@@ -6,10 +6,11 @@ import { writeFileSync, appendFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 
 const require = createRequire(import.meta.url);
-const { renderGardenSVG, validatePalette, absoluteLevel, milestones, shareCaption } = require('./garden.cjs');
+const { renderGardenSVG, validatePalette, absoluteLevel, milestones, shareCaption, orgMembers, orgTitle, ORG_MEMBER_CAP } = require('./garden.cjs');
 
 const username = process.env.INPUT_USERNAME || process.env.GITHUB_REPOSITORY_OWNER;
-const usernames = (username || '').split(',').map(u => u.trim()).filter(Boolean);
+let usernames = (username || '').split(',').map(u => u.trim()).filter(Boolean);
+const org = (process.env.INPUT_ORG || '').trim();
 const theme = process.env.INPUT_THEME || 'spring';
 const output = process.env.INPUT_OUTPUT || 'garden.svg';
 const token = process.env.INPUT_TOKEN || process.env.GITHUB_TOKEN;
@@ -79,6 +80,31 @@ async function fetchUser(login) {
   return json.data.user;
 }
 
+// Org garden: one plot for a whole organization. Members come from
+// GraphQL (public members for the default token; a PAT with read:org
+// sees private members too), capped so API cost stays bounded.
+if (org) {
+  const res = await fetch('https://api.github.com/graphql', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', 'User-Agent': 'contribution-garden' },
+    body: JSON.stringify({
+      query: 'query($login:String!){ organization(login:$login){ membersWithRole(first:100){ totalCount nodes{ login } } } }',
+      variables: { login: org },
+    }),
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!res.ok) { console.error(`GitHub GraphQL request failed for org ${org}: ${res.status} ${await res.text()}`); process.exit(1); }
+  const orgJson = await res.json();
+  const members = orgJson.data?.organization?.membersWithRole;
+  if (!members) { console.error(`GitHub organization "${org}" not found (or token cannot see its members).`); process.exit(1); }
+  usernames = orgMembers(members.nodes);
+  if (!usernames.length) { console.error(`Organization "${org}" has no visible members to plant.`); process.exit(1); }
+  if (members.totalCount > usernames.length) {
+    console.warn(`Org garden capped at ${ORG_MEMBER_CAP} members (${members.totalCount} total); planting the first ${usernames.length}.`);
+  }
+  console.log(`🏢 Org garden for ${org}: ${usernames.length} gardeners`);
+}
+
 const users = [];
 for (const login of usernames) users.push(await fetchUser(login));
 const json = { data: { user: users[0] } };
@@ -123,6 +149,7 @@ const options = topLang ? { accent: topLang[1].color || undefined, language: top
 options.type = process.env.INPUT_GARDEN_TYPE || 'flower';
 options.lang = process.env.INPUT_LANG || 'zh';
 if (process.env.INPUT_TITLE) options.title = process.env.INPUT_TITLE;
+else if (org) options.title = orgTitle(org, options.lang);
 else if (users.length > 1) options.title = usernames.join(' + ') + (options.lang === 'en' ? "'s team garden" : ' 的团队花园');
 if (year) options.period = options.lang === 'en' ? String(year) : `${year} 年`;
 if (process.env.INPUT_TIMEZONE) {
@@ -152,7 +179,7 @@ if (theme !== 'auto' && !THEMES[theme]) {
 const svg = renderGardenSVG(days, username, theme, 'GitHub contributions', options);
 mkdirSync(dirname(output) || '.', { recursive: true });
 writeFileSync(output, svg);
-console.log(`🌱 Wrote ${output} for ${username} (${days.length} days, theme=${theme})`);
+console.log(`🌱 Wrote ${output} for ${org || username} (${days.length} days, theme=${theme})`);
 
 // Optional dark-mode twin for <picture> READMEs.
 const darkOutput = process.env.INPUT_DARK_OUTPUT;
@@ -194,6 +221,6 @@ if (process.env.GITHUB_STEP_SUMMARY) {
       : `| 贡献 | 活跃天数 | 开花 | 连续 |\n|---|---|---|---|\n| ${total} | ${active} | ${blooms} | ${streak} 天 |\n`) +
     momentLine +
     `\n${en ? 'Share caption (copy & post)' : '分享文案（复制即可发）'}:\n\n` +
-    '```\n' + shareCaption(days, usernames.join(' + '), options.lang) + '\n```\n\n' +
-    `Theme: \`${theme}\` · Type: \`${options.type}\` · Gardeners: ${usernames.join(', ')}\n`);
+    '```\n' + shareCaption(days, org || usernames.join(' + '), options.lang) + '\n```\n\n' +
+    `Theme: \`${theme}\` · Type: \`${options.type}\` · Gardeners: ${org ? org + ' (' + usernames.length + ' members)' : usernames.join(', ')}\n`);
 }

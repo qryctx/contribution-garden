@@ -679,7 +679,27 @@
     return keys.every(function (k) { return color.test(palette[k] || ''); });
   }
 
-  var api = { THEMES: THEMES, validatePalette: validatePalette, demoDays: demoDays, renderGardenSVG: renderGardenSVG, seededRand: seededRand, resolveTheme: resolveTheme, absoluteLevel: absoluteLevel, gardenStats: gardenStats, milestones: milestones, shareCaption: shareCaption };
+
+  /* Org gardens: member logins from GraphQL are untrusted-ish input —
+     keep only valid GitHub logins, dedupe, and cap the plot size so a
+     huge org cannot turn one Action run into hundreds of API calls. */
+  var ORG_MEMBER_CAP = 50;
+  function orgMembers(nodes, cap) {
+    var seen = {}, out = [], limit = cap || ORG_MEMBER_CAP;
+    (nodes || []).forEach(function (n) {
+      var login = n && (typeof n === 'string' ? n : n.login);
+      if (!login || !/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/.test(login)) return;
+      var key = login.toLowerCase();
+      if (seen[key] || out.length >= limit) return;
+      seen[key] = 1; out.push(login);
+    });
+    return out;
+  }
+  function orgTitle(org, lang) {
+    return lang === 'en' ? org + "'s org garden" : org + ' 的组织花园';
+  }
+
+  var api = { THEMES: THEMES, validatePalette: validatePalette, demoDays: demoDays, renderGardenSVG: renderGardenSVG, seededRand: seededRand, resolveTheme: resolveTheme, absoluteLevel: absoluteLevel, gardenStats: gardenStats, milestones: milestones, shareCaption: shareCaption, orgMembers: orgMembers, orgTitle: orgTitle, ORG_MEMBER_CAP: ORG_MEMBER_CAP };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.ContributionGarden = api;
 })(typeof window !== 'undefined' ? window : globalThis);
