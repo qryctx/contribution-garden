@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.19.0 — 2026-12-29
+- Milestone moments: the run summary now celebrates the highest tier reached per category (streak 7/30/100/365, total 100/500/1000/5000, trees, blooms, active days), flags 🎉 when one is reached exactly today, and includes a copy-paste share caption (zh/en)
+- New `milestones` Action output; run summary follows the garden's `lang`
+
 ## v1.18.0 — 2026-12-28
 - One-click install now checks your profile repo first: it uses your real default branch (not a hard-coded `main`), and if you have no profile repo yet it opens GitHub's create-repo form with the name pre-filled instead of dead-ending on a 404
 - Generator invites new gardeners onto the garden wall after installing

@@ -64,6 +64,9 @@ outputs:
   streak:
     description: Current contribution streak in days
     value: ${{ steps.grow.outputs.streak }}
+  milestones:
+    description: Highest milestone reached per category (streak / total / trees / blooms / active days), slash-separated
+    value: ${{ steps.grow.outputs.milestones }}
 
 runs:
   using: composite

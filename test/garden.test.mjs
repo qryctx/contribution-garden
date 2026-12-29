@@ -205,3 +205,40 @@ test('install snippets stay consistent and branch-safe', async () => {
   assert.ok(page.includes("https://github.com/new?"), 'no profile repo yet routes to the pre-filled create-repo form');
   assert.ok(!page.includes("'/new/main?'"), 'one-click install no longer hard-codes the main branch');
 });
+
+test('milestones pick the highest tier per category', () => {
+  // 100 active days ending today, 5/day = 500 total, last 30 at level 3,
+  // one tree day: streak 100, total 500, trees 1, blooms 30, active 100.
+  const days = Array.from({ length: 364 }, (_, i) => {
+    const active = i >= 264;
+    return {
+      date: new Date(Date.UTC(2026, 0, 1) + i * 864e5).toISOString().slice(0, 10),
+      level: !active ? 0 : i === 363 ? 5 : i >= 334 ? 3 : 2,
+      count: active ? 5 : 0,
+    };
+  });
+  const ms = G.milestones(days, 'en');
+  const labels = ms.map(m => m.label);
+  assert.ok(labels.includes('100-day streak'), labels.join());
+  assert.ok(labels.includes('500 contributions'), labels.join());
+  assert.ok(labels.includes('First tree (20+ in a day)'), labels.join());
+  assert.ok(labels.includes('100 active days'), labels.join());
+  assert.ok(!labels.some(l => l.includes('blooms')), '30 blooms is below the 50 tier');
+  // Exactly on a tier = just reached today.
+  assert.ok(ms.find(m => m.label === '100-day streak').justReached);
+  assert.ok(ms.find(m => m.label === '500 contributions').justReached);
+  const quiet = G.milestones(days.map(d => ({ ...d, level: 0, count: 0 })), 'zh');
+  assert.equal(quiet.length, 0);
+});
+
+test('share caption leads with the freshest moment, zh and en', () => {
+  const days = Array.from({ length: 364 }, (_, i) => ({
+    date: new Date(Date.UTC(2026, 0, 1) + i * 864e5).toISOString().slice(0, 10),
+    level: i >= 357 ? 3 : 0, count: i >= 357 ? 9 : 0, // exactly a 7-day streak
+  }));
+  const zh = G.shareCaption(days, 'qryctx', 'zh');
+  assert.ok(zh.includes('连续 7 天') && zh.includes('刚刚达成'), zh);
+  assert.ok(zh.includes('qryctx.github.io/contribution-garden'), zh);
+  const en = G.shareCaption(days, 'qryctx', 'en');
+  assert.ok(en.includes('7-day streak') && en.includes('just reached'), en);
+});

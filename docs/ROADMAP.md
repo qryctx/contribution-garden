@@ -30,8 +30,8 @@ not features.
       including the "no profile repo yet" path
 
 ### P1 — Retention & sharing
-- [ ] Milestone moments worth screenshotting (first tree, 100-day streak)
-      with a share caption in the run summary
+- [x] Milestone moments worth screenshotting (first tree, 100-day streak)
+      with a share caption in the run summary (v1.19)
 - [x] Garden wall growth: invite every new user from the generator
 - [ ] Theme gallery with previews sorted by community submissions
 

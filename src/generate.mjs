@@ -6,7 +6,7 @@ import { writeFileSync, appendFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 
 const require = createRequire(import.meta.url);
-const { renderGardenSVG, validatePalette, absoluteLevel } = require('./garden.cjs');
+const { renderGardenSVG, validatePalette, absoluteLevel, milestones, shareCaption } = require('./garden.cjs');
 
 const username = process.env.INPUT_USERNAME || process.env.GITHUB_REPOSITORY_OWNER;
 const usernames = (username || '').split(',').map(u => u.trim()).filter(Boolean);
@@ -175,14 +175,25 @@ for (let i = days.length - 1; i >= 0; i--) {
   if (days[i].level > 0) streak++;
   else if (i < days.length - 1) break;
 }
+const moments = milestones(days, options.lang);
 if (process.env.GITHUB_OUTPUT) {
   appendFileSync(process.env.GITHUB_OUTPUT,
-    `total=${total}\nactive-days=${active}\nblooms=${blooms}\nstreak=${streak}\n`);
+    `total=${total}\nactive-days=${active}\nblooms=${blooms}\nstreak=${streak}\n` +
+    `milestones=${moments.map(m => m.label).join(' / ')}\n`);
 }
 if (process.env.GITHUB_STEP_SUMMARY) {
+  const en = options.lang === 'en';
+  const momentLine = moments.length
+    ? `\n${en ? '🏅 Milestones' : '🏅 里程碑'}: ` +
+      moments.map(m => `${m.emoji} ${m.label}${m.justReached ? (en ? ' 🎉 just reached!' : ' 🎉 刚刚达成！') : ''}`).join(' · ') + '\n'
+    : '';
   appendFileSync(process.env.GITHUB_STEP_SUMMARY,
     `## 🌱 Contribution Garden\n\n` +
-    `| Contributions | Active days | Blooms | Streak |\n|---|---|---|---|\n` +
-    `| ${total} | ${active} | ${blooms} | ${streak} days |\n\n` +
+    (en
+      ? `| Contributions | Active days | Blooms | Streak |\n|---|---|---|---|\n| ${total} | ${active} | ${blooms} | ${streak} days |\n`
+      : `| 贡献 | 活跃天数 | 开花 | 连续 |\n|---|---|---|---|\n| ${total} | ${active} | ${blooms} | ${streak} 天 |\n`) +
+    momentLine +
+    `\n${en ? 'Share caption (copy & post)' : '分享文案（复制即可发）'}:\n\n` +
+    '```\n' + shareCaption(days, usernames.join(' + '), options.lang) + '\n```\n\n' +
     `Theme: \`${theme}\` · Type: \`${options.type}\` · Gardeners: ${usernames.join(', ')}\n`);
 }

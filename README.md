@@ -187,9 +187,12 @@ README snippet.
 
 ## Outputs
 
-The Action exposes `total`, `active-days`, `blooms` and `streak` outputs and
-writes a stats table to the run summary — handy for workflows that react to
-bloom days or streak milestones.
+The Action exposes `total`, `active-days`, `blooms`, `streak` and
+`milestones` outputs and writes a stats table to the run summary — handy for
+workflows that react to bloom days or streak milestones. The summary also
+celebrates milestone moments (first tree, 30/100-day streaks, 500
+contributions…) and includes a copy-paste share caption for posting your
+garden.
 
 ## How it works
 

@@ -175,8 +175,10 @@ with:
 
 ## 输出
 
-Action 提供 `total`、`active-days`、`blooms`、`streak` 四个输出，并在运行摘要里
-写一张统计表——可以让 workflow 对开花日或连胜里程碑做出反应。
+Action 提供 `total`、`active-days`、`blooms`、`streak`、`milestones` 五个输出，
+并在运行摘要里写一张统计表——可以让 workflow 对开花日或连胜里程碑做出反应。
+摘要还会庆祝里程碑时刻（第一棵树、连续 30/100 天、500 次贡献……），并附一段
+复制即可发的分享文案。
 
 ## 实现原理
 

@@ -618,6 +618,58 @@
       '</svg>';
   }
 
+  /* Milestone moments: the highest tier reached in each category, for the
+     Action run summary and share captions. The Action is stateless, so a
+     moment counts as "just reached" only when the value sits exactly on a
+     tier (for a streak, that is literally today). */
+  function gardenStats(days) {
+    var s = { total: 0, active: 0, blooms: 0, trees: 0, streak: 0 };
+    for (var i = 0; i < days.length; i++) {
+      s.total += days[i].count || 0;
+      if (days[i].level > 0) s.active++;
+      if (days[i].level >= 3) s.blooms++;
+      if (days[i].level >= 5) s.trees++;
+    }
+    for (i = days.length - 1; i >= 0; i--) {
+      if (days[i].level > 0) s.streak++;
+      else if (i < days.length - 1) break;
+    }
+    return s;
+  }
+
+  function milestones(days, lang) {
+    var s = gardenStats(days), en = lang === 'en';
+    var cats = [
+      { value: s.streak, tiers: [[7, '🔥'], [30, '👑'], [100, '🏆'], [365, '🌟']],
+        label: function (n) { return en ? n + '-day streak' : '连续 ' + n + ' 天'; } },
+      { value: s.total, tiers: [[100, '💯'], [500, '🚀'], [1000, '🎯'], [5000, '🏔️']],
+        label: function (n) { return en ? n + ' contributions' : n + ' 次贡献'; } },
+      { value: s.trees, tiers: [[1, '🌳'], [10, '🌲'], [50, '🏞️']],
+        label: function (n) { return en ? (n === 1 ? 'First tree (20+ in a day)' : n + ' trees') : (n === 1 ? '第一棵树（单日 20+）' : n + ' 棵树'); } },
+      { value: s.blooms, tiers: [[50, '🌸'], [100, '💐'], [200, '🌺']],
+        label: function (n) { return en ? n + ' blooms' : '开花 ' + n + ' 朵'; } },
+      { value: s.active, tiers: [[100, '📅'], [200, '🗓️'], [300, '☀️']],
+        label: function (n) { return en ? n + ' active days' : '活跃 ' + n + ' 天'; } }
+    ];
+    var out = [];
+    cats.forEach(function (c) {
+      var hit = null;
+      c.tiers.forEach(function (t) { if (c.value >= t[0]) hit = t; });
+      if (hit) out.push({ emoji: hit[1], label: c.label(hit[0]), justReached: c.value === hit[0] });
+    });
+    return out;
+  }
+
+  /* One copy-paste line for sharing the garden, led by the freshest moment. */
+  function shareCaption(days, username, lang) {
+    var s = gardenStats(days), ms = milestones(days, lang), en = lang === 'en';
+    var lead = ms.filter(function (m) { return m.justReached; })[0] || ms[0];
+    var head = lead ? lead.emoji + ' ' + lead.label + (lead.justReached ? (en ? ' — just reached! ' : '，刚刚达成！') : ' · ') : '🌱 ';
+    return head + (en
+      ? username + "'s contribution garden: " + s.total + ' contributions, ' + s.blooms + ' blooms, ' + s.streak + '-day streak. Grow yours: https://qryctx.github.io/contribution-garden/'
+      : username + ' 的贡献花园：' + s.total + ' 次贡献 · 开花 ' + s.blooms + ' 朵 · 连续 ' + s.streak + ' 天。种一座你的：https://qryctx.github.io/contribution-garden/');
+  }
+
   /* Community palettes are untrusted input: only plain colors may reach the SVG. */
   function validatePalette(palette) {
     var color = /^(#[0-9a-fA-F]{3,8}|rgba?\(\s*[\d.]+\s*,\s*[\d.]+\s*,\s*[\d.]+\s*(,\s*[\d.]+\s*)?\))$/;
@@ -627,7 +679,7 @@
     return keys.every(function (k) { return color.test(palette[k] || ''); });
   }
 
-  var api = { THEMES: THEMES, validatePalette: validatePalette, demoDays: demoDays, renderGardenSVG: renderGardenSVG, seededRand: seededRand, resolveTheme: resolveTheme, absoluteLevel: absoluteLevel };
+  var api = { THEMES: THEMES, validatePalette: validatePalette, demoDays: demoDays, renderGardenSVG: renderGardenSVG, seededRand: seededRand, resolveTheme: resolveTheme, absoluteLevel: absoluteLevel, gardenStats: gardenStats, milestones: milestones, shareCaption: shareCaption };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.ContributionGarden = api;
 })(typeof window !== 'undefined' ? window : globalThis);
