@@ -4,9 +4,9 @@ Where Contribution Garden stands and what comes next. Honest version:
 the product is feature-complete for v1; the bottleneck now is discovery,
 not features.
 
-## Shipped (v1.21)
+## Shipped (v1.22)
 
-- **Renderer** — dependency-free animated SVG, 9 bloom species, 6 garden
+- **Renderer** — dependency-free animated SVG, 12 bloom species, 6 garden
   types (flower/vegetable/orchard/forest/aquarium/space), growing cat,
   achievement badges, streak sunshine, today ring
 - **Themes** — 5 seasonal + `auto`, 6 holiday editions (lunar new year,
@@ -39,8 +39,12 @@ not features.
 ### P2 — New surfaces
 - [x] Org gardens (whole organization in one plot, first 50 visible
       members, API cost bounded) (v1.21)
-- [ ] Static PNG output option for places SVG animation can't go
-- [ ] More species via community requests
+- [ ] Static PNG in the Action (generator already downloads PNG;
+      Action-side rasterizing needs a dependency, breaking the
+      zero-dependency rule — needs a dependency-free path or stays
+      generator-only)
+- [x] More species: cherry blossom, dandelion clock, orchid (12 total)
+      (v1.22) — community requests stay open
 
 ### Explicitly not doing
 - Hosted service / accounts — zero-server is the design

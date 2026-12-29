@@ -2,7 +2,7 @@
 
 **Turn your GitHub contribution graph into a living garden.**
 
-Busy days bloom — nine species: daisy, sunflower, lavender, rose, tulip, lotus, hydrangea, iris, poppy. Quiet days
+Busy days bloom — twelve species: daisy, sunflower, lavender, rose, tulip, lotus, hydrangea, iris, poppy, cherry blossom, dandelion, orchid. Quiet days
 rest. A truly prolific day grows into a tree. Butterflies wander, a bee
 makes its rounds, and a cat naps by the picket fence.
 The garden is an animated SVG — plants sway, clouds drift, the sun slowly
@@ -22,7 +22,7 @@ turns — and it lives right in your profile README, regrowing itself every day.
 | a few | a sprout |
 | some | green leaves |
 | active | a tulip |
-| prolific | one of nine species in full bloom |
+| prolific | one of twelve species in full bloom |
 | 20+ in a day | a tree 🌳 |
 
 Keep a streak of 3+ days and the sun comes out. Take a break and the land
@@ -120,7 +120,7 @@ Not everyone wants flowers. Pick a whole different world with `garden-type`:
 
 | Type | What grows |
 |---|---|
-| `flower` 🌷 | nine species: daisy, sunflower, lavender, rose, tulip, lotus, hydrangea, iris, poppy |
+| `flower` 🌷 | twelve species: daisy, sunflower, lavender, rose, tulip, lotus, hydrangea, iris, poppy, cherry blossom, dandelion, orchid |
 | `vegetable` 🥕 | tomatoes, pumpkins, carrots, corn, eggplants — plus a scarecrow |
 | `orchard` 🍎 | apple, pear, peach, lemon and cherry trees, grapes, strawberries |
 | `forest` 🌲 | pines, birches, oaks, mushrooms and ferns |

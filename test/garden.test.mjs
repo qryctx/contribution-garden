@@ -119,7 +119,7 @@ test('visual snapshot: demo garden hash is stable', async () => {
   const svg = G.renderGardenSVG(days, 'snapshot', 'spring', 'sample');
   const hash = createHash('sha256').update(svg).digest('hex');
   // If this fails, rendering changed: eyeball the demo, then update the hash.
-  assert.equal(hash, '4081289fa6bdc8d7062416a52aa4cae488002f87f936bda6450ee54d2e6ada26');
+  assert.equal(hash, '35519e11799877df4b5602c166da79177249672186a59b5a21fb595b06fd4e56');
 });
 
 test('absolute scale thresholds', () => {

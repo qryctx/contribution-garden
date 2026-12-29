@@ -220,7 +220,7 @@
         ' q' + f(-3.8 * s) + ' ' + f(-1 * s) + ' ' + f(-3.4 * s) + ' ' + f(-6.4 * s) + 'Z" fill="' + c + '"/>';
       }
     } else if (level === 4) {
-      var species = Math.floor(rnd() * 9), petals = '', i, a;
+      var species = Math.floor(rnd() * 12), petals = '', i, a;
       if (species === 0) {           // daisy
         for (i = 0; i < 8; i++) { a = i * Math.PI / 4;
           petals += '<ellipse cx="' + f(x + Math.cos(a) * 4.4 * s) + '" cy="' + f(topY - 2 + Math.sin(a) * 4.4 * s) + '" rx="' + f(3 * s) + '" ry="' + f(1.9 * s) +
@@ -262,6 +262,25 @@
         for (i = 0; i < 4; i++) { a = i * Math.PI / 2 + 0.4;
           inner += '<ellipse cx="' + f(x + Math.cos(a) * 3.6 * s) + '" cy="' + f(topY - 2 + Math.sin(a) * 3.6 * s) + '" rx="' + f(4 * s) + '" ry="' + f(3.2 * s) + '" fill="' + c + '" opacity=".92" transform="rotate(' + f(a * 180 / Math.PI) + ' ' + f(x + Math.cos(a) * 3.6 * s) + ' ' + f(topY - 2 + Math.sin(a) * 3.6 * s) + ')"/>'; }
         inner += '<circle cx="' + f(x) + '" cy="' + f(topY - 2) + '" r="' + f(2.2 * s) + '" fill="#3a2d20"/>';
+      } else if (species === 9) {    // cherry blossom
+        for (i = 0; i < 5; i++) { a = i * Math.PI * 2 / 5 - Math.PI / 2;
+          inner += '<path d="M' + f(x + Math.cos(a) * 1.6 * s) + ' ' + f(topY - 2 + Math.sin(a) * 1.6 * s) +
+            ' q' + f(Math.cos(a - 0.7) * 4.6 * s) + ' ' + f(Math.sin(a - 0.7) * 4.6 * s) + ' ' + f(Math.cos(a) * 5.6 * s) + ' ' + f(Math.sin(a) * 5.6 * s) +
+            ' q' + f(Math.cos(a + 0.7) * -4.6 * s) + ' ' + f(Math.sin(a + 0.7) * -4.6 * s) + ' ' + f(Math.cos(a) * -4 * s) + ' ' + f(Math.sin(a) * -4 * s) + 'Z" fill="' + c + '"/>'; }
+        inner += '<circle cx="' + f(x) + '" cy="' + f(topY - 2) + '" r="' + f(1.7 * s) + '" fill="' + t.center + '"/>';
+      } else if (species === 10) {   // dandelion clock
+        var spokes = '';
+        for (i = 0; i < 8; i++) { a = i * Math.PI / 4;
+          spokes += 'M' + f(x) + ' ' + f(topY - 2) + ' L' + f(x + Math.cos(a) * 5.4 * s) + ' ' + f(topY - 2 + Math.sin(a) * 5.4 * s) + ' ';
+          inner += '<circle cx="' + f(x + Math.cos(a) * 5.8 * s) + '" cy="' + f(topY - 2 + Math.sin(a) * 5.8 * s) + '" r="' + f(1.1 * s) + '" fill="#ffffff" opacity=".9"/>'; }
+        inner += '<path d="' + spokes + '" stroke="#ffffff" stroke-width="' + f(0.9 * s) + '" opacity=".85"/>';
+        inner += '<circle cx="' + f(x) + '" cy="' + f(topY - 2) + '" r="' + f(1.6 * s) + '" fill="' + t.center + '"/>';
+      } else if (species === 11) {   // orchid
+        inner += '<ellipse cx="' + f(x) + '" cy="' + f(topY - 7.4 * s) + '" rx="' + f(2.6 * s) + '" ry="' + f(4 * s) + '" fill="' + c + '"/>' +
+          '<ellipse cx="' + f(x - 4.6 * s) + '" cy="' + f(topY - 3.4 * s) + '" rx="' + f(4 * s) + '" ry="' + f(2.6 * s) + '" fill="' + c + '" opacity=".85" transform="rotate(-24 ' + f(x - 4.6 * s) + ' ' + f(topY - 3.4 * s) + ')"/>' +
+          '<ellipse cx="' + f(x + 4.6 * s) + '" cy="' + f(topY - 3.4 * s) + '" rx="' + f(4 * s) + '" ry="' + f(2.6 * s) + '" fill="' + c + '" opacity=".85" transform="rotate(24 ' + f(x + 4.6 * s) + ' ' + f(topY - 3.4 * s) + ')"/>' +
+          '<path d="M' + f(x - 2.6 * s) + ' ' + f(topY + 0.6 * s) + ' q' + f(2.6 * s) + ' ' + f(4.4 * s) + ' ' + f(5.2 * s) + ' 0 q' + f(-2.6 * s) + ' ' + f(1.4 * s) + ' ' + f(-5.2 * s) + ' 0Z" fill="' + t.center + '"/>' +
+          '<circle cx="' + f(x) + '" cy="' + f(topY - 2.2 * s) + '" r="' + f(1.5 * s) + '" fill="#ffffff" opacity=".9"/>';
       } else {                        // lavender spike
         for (i = 0; i < 5; i++) {
           inner += '<circle cx="' + f(x + (i % 2 ? 1.8 : -1.8) * s) + '" cy="' + f(topY - i * 2.6 * s) + '" r="' + f(2.1 * s) + '" fill="' + c + '"/>'; }

@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.22.0 — 2026-12-29
+- Three new bloom species join the rotation (12 total): cherry blossom, dandelion clock, orchid — each within the ≤12-node performance budget, seeded deterministically like the rest
+- Static PNG stays generator-only for now: Action-side rasterizing would need a dependency, breaking the zero-dependency design (docs/ARCHITECTURE.md); roadmap notes the constraint
+
 ## v1.21.0 — 2026-12-29
 - Org gardens: new `org:` input grows one plot for a whole GitHub organization — members fetched via GraphQL, merged like a team garden, capped at the first 50 visible members so API cost stays bounded (default token sees public members; PAT with `read:org` includes private ones)
 - Member logins are validated/deduped before planting; run summary and share caption name the org
