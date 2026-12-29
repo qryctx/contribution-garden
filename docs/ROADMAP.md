@@ -4,7 +4,7 @@ Where Contribution Garden stands and what comes next. Honest version:
 the product is feature-complete for v1; the bottleneck now is discovery,
 not features.
 
-## Shipped (v1.17)
+## Shipped (v1.20)
 
 - **Renderer** — dependency-free animated SVG, 9 bloom species, 6 garden
   types (flower/vegetable/orchard/forest/aquarium/space), growing cat,
@@ -33,7 +33,8 @@ not features.
 - [x] Milestone moments worth screenshotting (first tree, 100-day streak)
       with a share caption in the run summary (v1.19)
 - [x] Garden wall growth: invite every new user from the generator
-- [ ] Theme gallery with previews sorted by community submissions
+- [x] Theme gallery with live previews, community submissions first,
+      copy-the-config + open-in-generator per theme (v1.20)
 
 ### P2 — New surfaces
 - [ ] Org gardens (whole organization in one plot)

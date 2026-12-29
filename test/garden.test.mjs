@@ -242,3 +242,18 @@ test('share caption leads with the freshest moment, zh and en', () => {
   const en = G.shareCaption(days, 'qryctx', 'en');
   assert.ok(en.includes('7-day streak') && en.includes('just reached'), en);
 });
+
+test('theme gallery lists every theme, community first, no tracking', async () => {
+  const { readFileSync } = await import('node:fs');
+  const page = readFileSync(new URL('../docs/gallery.html', import.meta.url), 'utf8');
+  for (const id of Object.keys(G.THEMES)) {
+    assert.ok(page.includes(`['${id}',`), `gallery missing theme ${id}`);
+  }
+  // Community submissions are seen before built-in seasons/holidays.
+  assert.ok(page.indexOf("['sakura',") < page.indexOf("['spring',"));
+  assert.ok(page.indexOf("['spring',") < page.indexOf("['lunar',"));
+  assert.ok(page.includes('../?theme='), 'cards open the generator pre-set');
+  assert.ok(page.includes('IntersectionObserver'), 'previews render lazily');
+  assert.ok(!/https:\/\/(?!qryctx\.github\.io|github\.com\/qryctx)/.test(page.replace(/<a [^>]*>/g, '')),
+    'no external scripts or trackers');
+});

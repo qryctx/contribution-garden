@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>主题画廊 Theme Gallery — Contribution Garden 贡献花园</title>
+<meta name="description" content="Every Contribution Garden theme, previewed live: community palettes, seasons and holiday editions. Pick one, copy the config, plant it in your README.">
+<meta property="og:title" content="Contribution Garden — Theme Gallery 主题画廊">
+<meta property="og:description" content="Community, seasonal and holiday garden themes, previewed live.">
+<meta property="og:image" content="https://qryctx.github.io/contribution-garden/docs/og.png">
+<meta property="og:url" content="https://qryctx.github.io/contribution-garden/docs/gallery.html">
+<style>
+  :root{--bg:#f4f7ef;--card:#fffdf7;--ink:#21301f;--muted:#5f6f5c;--line:#dfe7d4;--accent:#2f7a42}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:linear-gradient(180deg,#eef6e6,var(--bg));color:var(--ink)}
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 18px 60px}
+  h1{font-size:clamp(26px,5vw,40px);margin:8px 0 6px}
+  h2{margin:34px 0 4px;font-size:22px}
+  .sub{color:var(--muted);line-height:1.7;max-width:760px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:16px}
+  @media(max-width:760px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 8px 24px rgba(60,90,50,.07)}
+  .card h3{margin:0 0 2px;font-size:17px}
+  .meta{color:var(--muted);font-size:13px;line-height:1.6}
+  .stage{margin-top:10px;min-height:120px}
+  .stage svg{width:100%;height:auto;display:block;border-radius:12px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  button,a.btn{padding:9px 14px;border-radius:999px;font-size:14px;cursor:pointer;text-decoration:none;border:1px solid var(--line);background:#fff;color:var(--ink)}
+  button{background:var(--accent);border-color:var(--accent);color:#fff}
+  button:hover,a.btn:hover{filter:brightness(1.05)}
+  code{background:#eef3e6;padding:1px 6px;border-radius:6px}
+  #status{min-height:22px;color:var(--accent);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div style="font-size:13px;color:var(--accent);font-weight:700;letter-spacing:.18em">CONTRIBUTION GARDEN · THEME GALLERY</div>
+  <h1>🎨 主题画廊</h1>
+  <p class="sub">全部主题都在这里，用同一片示例花园实时预览（示例数据，非真实贡献）。社区投稿排在最前——想让自己的风格出现在这里？看
+  <a href="https://github.com/qryctx/contribution-garden/blob/main/docs/THEMES.md">5 分钟投稿指南</a>，一个 JSON 文件就行。
+  选好主题后点「在生成器打开」，换上你的用户名即可一键安装；或复制 <code>theme:</code> 一行进已有 workflow。</p>
+  <p id="status" role="status"></p>
+  <div id="gallery"></div>
+  <p class="sub" style="margin-top:36px">节日主题平时由 <code>theme: auto</code> 在节日前后自动穿上，也可以直接指定（如 <code>theme: lunar</code>）全年使用。
+  本页零追踪、零外部脚本，预览在本机渲染。</p>
+</div>
+<script src="../garden.js"></script>
+<script>
+'use strict';
+/* Community submissions first (newest contributors get seen), then the
+   built-in seasons and holiday editions. Keep in sync with THEMES in
+   src/garden.cjs — a test fails if a theme is missing here. */
+var GROUPS = [
+  { title: '🌍 社区主题 Community', themes: [
+    ['sakura', 'Sakura 樱花', 'qryctx', 'Soft pink cherry-blossom garden'],
+    ['ocean', 'Ocean 海洋', 'qryctx', 'Seaside garden with coral flowers'],
+    ['desert', 'Desert 沙漠绿洲', 'qryctx', 'Warm dunes and oasis green'],
+    ['candy', 'Candy 糖果', 'qryctx', 'Bright candy-pop colors'],
+    ['ink', 'Ink 水墨', 'qryctx', 'Chinese ink-wash inspired, cinnabar sun']
+  ]},
+  { title: '🍃 四季与夜晚 Seasons', themes: [
+    ['spring', 'Spring 春', 'built-in', 'Fresh green, cherry-blossom pinks'],
+    ['summer', 'Summer 夏', 'built-in', 'Bright sky, sunflowers'],
+    ['autumn', 'Autumn 秋', 'built-in', 'Harvest gold and maple red'],
+    ['winter', 'Winter 冬', 'built-in', 'Snowy soil, pastel blooms'],
+    ['night', 'Night 夜', 'built-in', 'Dark twin for <picture> READMEs']
+  ]},
+  { title: '🎉 节日限定 Holidays (auto wears these in season)', themes: [
+    ['lunar', 'Lunar New Year 春节', 'built-in', 'Lanterns and fireworks'],
+    ['midautumn', 'Mid-Autumn 中秋', 'built-in', 'Mooncakes under a full moon'],
+    ['christmas', 'Christmas 圣诞', 'built-in', 'Pines, red and gold'],
+    ['newyear', 'New Year 新年', 'built-in', 'Midnight blue celebration'],
+    ['halloween', 'Halloween 万圣节', 'built-in', 'Pumpkins in the plot'],
+    ['valentine', 'Valentine 情人节', 'built-in', 'Roses everywhere']
+  ]}
+];
+var days = ContributionGarden.demoDays('gallery');
+var gallery = document.getElementById('gallery');
+var status = document.getElementById('status');
+function esc(s){return s.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+GROUPS.forEach(function(group){
+  var h = document.createElement('h2'); h.textContent = group.title; gallery.appendChild(h);
+  var grid = document.createElement('div'); grid.className = 'grid'; gallery.appendChild(grid);
+  group.themes.forEach(function(t){
+    var id = t[0];
+    var card = document.createElement('section'); card.className = 'card';
+    card.innerHTML =
+      '<h3>' + esc(t[1]) + '</h3>' +
+      '<div class="meta"><code>theme: ' + esc(id) + '</code> · by ' + esc(t[2]) + '<br>' + esc(t[3]) + '</div>' +
+      '<div class="stage" data-theme="' + esc(id) + '" aria-label="' + esc(t[1]) + ' preview"></div>' +
+      '<div class="row">' +
+        '<a class="btn" href="../?theme=' + encodeURIComponent(id) + '">在生成器打开</a>' +
+        '<button type="button" data-copy="' + esc(id) + '">复制 theme: ' + esc(id) + '</button>' +
+      '</div>';
+    grid.appendChild(card);
+  });
+});
+/* Render each preview only when it scrolls into view: 16 animated SVGs
+   at once would jank low-end phones for no benefit. */
+function renderStage(stage){
+  if (stage.dataset.done) return;
+  stage.dataset.done = '1';
+  stage.innerHTML = ContributionGarden.renderGardenSVG(
+    days, 'gallery', stage.dataset.theme, '示例数据（演示）', { lang: 'zh' });
+}
+if ('IntersectionObserver' in window) {
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){ if (e.isIntersecting) { renderStage(e.target); io.unobserve(e.target); } });
+  }, { rootMargin: '240px' });
+  document.querySelectorAll('.stage').forEach(function(s){ io.observe(s); });
+} else {
+  document.querySelectorAll('.stage').forEach(renderStage);
+}
+gallery.addEventListener('click', function(e){
+  var b = e.target.closest('button[data-copy]'); if (!b) return;
+  var text = 'theme: ' + b.dataset.copy;
+  function done(){ status.textContent = '已复制 ' + text + '，粘贴进 workflow 的 with: 即可。'; }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function(){ status.textContent = '复制失败，请手动复制：' + text; });
+  } else { status.textContent = '请手动复制：' + text; }
+});
+</script>
+</body>
+</html>

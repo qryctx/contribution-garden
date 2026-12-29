@@ -133,7 +133,7 @@ Actions 生长，每天自动更新。
 **ink 水墨** 🖋️ 已经可以直接用，把 `theme:` 换成对应名字即可。
 
 想让自己的风格出现在大家的 README 里？一个主题只是一个 JSON 配色文件，
-看[主题画廊与 5 分钟投稿指南](docs/THEMES.md)——你的名字会一直留在主题上。
+先在[主题画廊](https://qryctx.github.io/contribution-garden/docs/gallery.html)实时预览全部主题（社区投稿排在最前），再看[5 分钟投稿指南](docs/THEMES.md)——你的名字会一直留在主题上。
 
 ## 团队花园 👥
 

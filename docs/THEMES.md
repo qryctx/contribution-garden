@@ -15,6 +15,9 @@ Set `theme:` in your workflow to the theme id:
 
 ## Gallery
 
+Live previews of every theme (community first), with one-click copy of the
+`theme:` line: https://qryctx.github.io/contribution-garden/docs/gallery.html
+
 | Sakura 🌸 | Ocean 🌊 | Desert 🏜️ | Candy 🍬 | Ink 🖋️ |
 |---|---|---|---|---|
 | ![sakura](demo-sakura.svg) | ![ocean](demo-ocean.svg) | ![desert](demo-desert.svg) | ![candy](demo-candy.svg) | ![ink](demo-ink.svg) |

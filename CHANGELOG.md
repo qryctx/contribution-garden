@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.20.0 — 2026-12-29
+- Theme gallery (docs/gallery.html, live on Pages): all 16 themes previewed with the same sample garden, community submissions first, then seasons and holiday editions; each card copies its `theme:` line or opens the generator pre-set to that theme
+- Previews render lazily as they scroll into view, so 16 animated SVGs never jank the page; zero tracking, zero external scripts
+- Generator and both READMEs link the gallery; a test keeps the gallery in sync with the theme registry
+
 ## v1.19.0 — 2026-12-29
 - Milestone moments: the run summary now celebrates the highest tier reached per category (streak 7/30/100/365, total 100/500/1000/5000, trees, blooms, active days), flags 🎉 when one is reached exactly today, and includes a copy-paste share caption (zh/en)
 - New `milestones` Action output; run summary follows the garden's `lang`

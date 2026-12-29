@@ -140,8 +140,9 @@ Beyond the five seasonal themes, the community grows new styles:
 (Chinese ink-wash) are ready to use — just set `theme: sakura` etc.
 
 Want your own style in everyone's README? A theme is a single JSON palette
-file. See the [theme gallery & 5-minute guide](docs/THEMES.md) — your name
-stays on your theme forever.
+file. Browse every theme live in the [theme gallery](https://qryctx.github.io/contribution-garden/docs/gallery.html)
+(community submissions first), then see the [5-minute guide](docs/THEMES.md) —
+your name stays on your theme forever.
 
 ## Team gardens 👥
 
