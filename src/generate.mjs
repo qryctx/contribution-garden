@@ -6,16 +6,16 @@ import { writeFileSync, appendFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 
 const require = createRequire(import.meta.url);
-const { renderGardenSVG, validatePalette, absoluteLevel, milestones, shareCaption, orgMembers, orgTitle, ORG_MEMBER_CAP } = require('./garden.cjs');
+const { renderGardenSVG, validatePalette, absoluteLevel, milestones, shareCaption, orgMembers, orgTitle, ORG_MEMBER_CAP, parseUsernames, trimFutureDays, gardenStats } = require('./garden.cjs');
 
 const username = process.env.INPUT_USERNAME || process.env.GITHUB_REPOSITORY_OWNER;
-let usernames = (username || '').split(',').map(u => u.trim()).filter(Boolean);
+let usernames = parseUsernames(username);
 const org = (process.env.INPUT_ORG || '').trim();
-const theme = process.env.INPUT_THEME || 'spring';
+const theme = (process.env.INPUT_THEME || 'spring').trim().toLowerCase() || 'spring';
 const output = process.env.INPUT_OUTPUT || 'garden.svg';
 const token = process.env.INPUT_TOKEN || process.env.GITHUB_TOKEN;
 
-if (!username) { console.error('Missing username input.'); process.exit(1); }
+if (!org && !usernames.length) { console.error('Missing username input (or set org: for an org garden).'); process.exit(1); }
 if (!token) { console.error('Missing token. Pass `token: ${{ github.token }}` (the default) or a PAT.'); process.exit(1); }
 
 let year = process.env.INPUT_YEAR ? parseInt(process.env.INPUT_YEAR, 10) : null;
@@ -96,7 +96,11 @@ if (org) {
   if (!res.ok) { console.error(`GitHub GraphQL request failed for org ${org}: ${res.status} ${await res.text()}`); process.exit(1); }
   const orgJson = await res.json();
   const members = orgJson.data?.organization?.membersWithRole;
-  if (!members) { console.error(`GitHub organization "${org}" not found (or token cannot see its members).`); process.exit(1); }
+  if (!members) {
+    const why = orgJson.errors?.map(e => e.message).join('; ');
+    console.error(`GitHub organization "${org}" not found (or token cannot see its members).${why ? ' GraphQL: ' + why : ''}`);
+    process.exit(1);
+  }
   usernames = orgMembers(members.nodes);
   if (!usernames.length) { console.error(`Organization "${org}" has no visible members to plant.`); process.exit(1); }
   if (members.totalCount > usernames.length) {
@@ -124,13 +128,24 @@ for (const user of users) {
     }
   }
 }
+const scale = (process.env.INPUT_SCALE || 'quartile').trim().toLowerCase();
+if (scale !== 'quartile' && scale !== 'absolute') console.warn(`Unknown scale "${process.env.INPUT_SCALE}", using quartile.`);
 const teamFactor = Math.sqrt(users.length);
-const days = [...byDate.values()].sort((a, b) => a.date < b.date ? -1 : 1).map(d => ({
+// "Today" in the gardener's timezone (UTC by default): future calendar
+// days are trimmed, the today ring and auto theme follow this date.
+let todayStr = new Date().toISOString().slice(0, 10);
+if (process.env.INPUT_TIMEZONE) {
+  try {
+    todayStr = new Intl.DateTimeFormat('en-CA', { timeZone: process.env.INPUT_TIMEZONE }).format(new Date());
+  } catch { console.warn(`Unknown timezone "${process.env.INPUT_TIMEZONE}", using UTC.`); }
+}
+const pastYear = year !== null && year < Number(todayStr.slice(0, 4));
+const days = trimFutureDays([...byDate.values()].sort((a, b) => a.date < b.date ? -1 : 1), todayStr).map(d => ({
   date: d.date,
   count: d.count,
   // scale:absolute (and any team garden) uses fixed thresholds; a solo
   // quartile garden follows GitHub coloring. 20+ solo grows a tree.
-  level: (process.env.INPUT_SCALE === 'absolute' || users.length > 1)
+  level: (scale === 'absolute' || users.length > 1)
     ? absoluteLevel(Math.round(d.count / teamFactor))
     : (d.count >= 20 ? 5 : d.level),
 }));
@@ -146,17 +161,18 @@ for (const repo of users.flatMap(u => u.repositories?.nodes ?? [])) {
 }
 const topLang = [...langCounts.entries()].sort((a, b) => b[1].count - a[1].count)[0];
 const options = topLang ? { accent: topLang[1].color || undefined, language: topLang[0] } : {};
-options.type = process.env.INPUT_GARDEN_TYPE || 'flower';
-options.lang = process.env.INPUT_LANG || 'zh';
+const GARDEN_TYPES = ['flower', 'vegetable', 'orchard', 'forest', 'aquarium', 'space'];
+options.type = (process.env.INPUT_GARDEN_TYPE || 'flower').trim().toLowerCase();
+if (!GARDEN_TYPES.includes(options.type)) { console.warn(`Unknown garden-type "${process.env.INPUT_GARDEN_TYPE}", using flower.`); options.type = 'flower'; }
+options.lang = (process.env.INPUT_LANG || 'zh').trim().toLowerCase();
+if (options.lang !== 'zh' && options.lang !== 'en') { console.warn(`Unknown lang "${process.env.INPUT_LANG}", using zh.`); options.lang = 'zh'; }
 if (process.env.INPUT_TITLE) options.title = process.env.INPUT_TITLE;
 else if (org) options.title = orgTitle(org, options.lang);
 else if (users.length > 1) options.title = usernames.join(' + ') + (options.lang === 'en' ? "'s team garden" : ' 的团队花园');
 if (year) options.period = options.lang === 'en' ? String(year) : `${year} 年`;
-if (process.env.INPUT_TIMEZONE) {
-  try {
-    options.today = new Intl.DateTimeFormat('en-CA', { timeZone: process.env.INPUT_TIMEZONE }).format(new Date());
-  } catch { console.warn(`Unknown timezone "${process.env.INPUT_TIMEZONE}", using UTC.`); }
-}
+options.today = pastYear ? null : todayStr; // no "today" ring on a past year
+options.streakGrace = !pastYear;
+options.now = new Date(todayStr + 'T12:00:00'); // auto theme follows gardener's date
 
 // Community themes live in themes/<id>.json (see docs/THEMES.md).
 const { THEMES } = require('./garden.cjs');
@@ -176,17 +192,17 @@ if (theme !== 'auto' && !THEMES[theme]) {
   }
 }
 
-const svg = renderGardenSVG(days, username, theme, 'GitHub contributions', options);
+const svg = renderGardenSVG(days, org || usernames.join(','), theme, 'GitHub contributions', options);
 mkdirSync(dirname(output) || '.', { recursive: true });
 writeFileSync(output, svg);
-console.log(`🌱 Wrote ${output} for ${org || username} (${days.length} days, theme=${theme})`);
+console.log(`🌱 Wrote ${output} for ${org || usernames.join(',')} (${days.length} days, theme=${theme})`);
 
 // Optional dark-mode twin for <picture> READMEs.
 const darkOutput = process.env.INPUT_DARK_OUTPUT;
 if (darkOutput) {
   const darkOptions = { ...options };
   delete darkOptions.palette;
-  const darkSvg = renderGardenSVG(days, username, 'night', 'GitHub contributions', darkOptions);
+  const darkSvg = renderGardenSVG(days, org || usernames.join(','), 'night', 'GitHub contributions', darkOptions);
   mkdirSync(dirname(darkOutput) || '.', { recursive: true });
   writeFileSync(darkOutput, darkSvg);
   console.log(`🌙 Wrote ${darkOutput} (dark twin)`);
@@ -194,15 +210,9 @@ if (darkOutput) {
 
 // Action outputs + a friendly run summary, so workflows can react to the
 // garden (e.g. only commit on bloom days) and humans see stats at a glance.
-const total = days.reduce((a, d) => a + d.count, 0);
-const active = days.filter(d => d.level > 0).length;
-const blooms = days.filter(d => d.level >= 3).length;
-let streak = 0;
-for (let i = days.length - 1; i >= 0; i--) {
-  if (days[i].level > 0) streak++;
-  else if (i < days.length - 1) break;
-}
-const moments = milestones(days, options.lang);
+const stats = gardenStats(days, options);
+const { total, active, blooms, streak } = stats;
+const moments = milestones(days, options.lang, options);
 if (process.env.GITHUB_OUTPUT) {
   appendFileSync(process.env.GITHUB_OUTPUT,
     `total=${total}\nactive-days=${active}\nblooms=${blooms}\nstreak=${streak}\n` +
@@ -221,6 +231,6 @@ if (process.env.GITHUB_STEP_SUMMARY) {
       : `| 贡献 | 活跃天数 | 开花 | 连续 |\n|---|---|---|---|\n| ${total} | ${active} | ${blooms} | ${streak} 天 |\n`) +
     momentLine +
     `\n${en ? 'Share caption (copy & post)' : '分享文案（复制即可发）'}:\n\n` +
-    '```\n' + shareCaption(days, org || usernames.join(' + '), options.lang) + '\n```\n\n' +
+    '```\n' + shareCaption(days, org || usernames.join(' + '), options.lang, options) + '\n```\n\n' +
     `Theme: \`${theme}\` · Type: \`${options.type}\` · Gardeners: ${org ? org + ' (' + usernames.length + ' members)' : usernames.join(', ')}\n`);
 }

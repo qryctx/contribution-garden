@@ -129,7 +129,7 @@
 const $=s=>document.querySelector(s);
 let previewNight=false;
 let theme='spring', gardenType='flower', gardenLang='zh', scaleMode='quartile', darkTwin=true, yearSel='last';
-let days=[], username='qryctx', sourceLabel='', svgText='';
+let days=[], username='qryctx', sourceLabel='', svgText='', teamSize=1;
 const tz=(Intl.DateTimeFormat().resolvedOptions().timeZone)||'UTC';
 const yearNow=new Date().getFullYear();
 for(let y=yearNow;y>=yearNow-4;y--){const o=document.createElement('option');o.value=y;o.textContent=y+' 年';$('#yearSel').appendChild(o);}
@@ -139,6 +139,10 @@ if(params.get('theme'))theme=params.get('theme');
 if(params.get('type'))gardenType=params.get('type');
 if(params.get('lang')==='en')gardenLang='en';
 if(params.get('scale')==='absolute')scaleMode='absolute';
+const yearParam=parseInt(params.get('year'),10);
+if(yearParam>=2008&&yearParam<=yearNow){yearSel=String(yearParam);
+  if(yearParam<yearNow-4){const o=document.createElement('option');o.value=yearParam;o.textContent=yearParam+' 年';$('#yearSel').appendChild(o);}
+  $('#yearSel').value=yearSel;}
 function syncButtons(){
   document.querySelectorAll('#themes button').forEach(x=>x.classList.toggle('on',x.dataset.theme===theme));
   document.querySelectorAll('#types button[data-type]').forEach(x=>x.classList.toggle('on',x.dataset.type===gardenType));
@@ -148,10 +152,11 @@ function syncButtons(){
 }
 function shareUrl(){
   const q=new URLSearchParams({user:username,theme,type:gardenType,lang:gardenLang,scale:scaleMode});
+  if(yearSel!=='last')q.set('year',yearSel);
   return location.origin+location.pathname+'?'+q.toString();
 }
 async function fetchDays(name){
-  const names=name.split(',').map(x=>x.trim()).filter(Boolean);
+  const names=ContributionGarden.parseUsernames(name);
   const byDate=new Map();
   for(const n of names){
     const res=await fetch('https://github-contributions-api.jogruber.de/v4/'+encodeURIComponent(n)+'?y='+encodeURIComponent(yearSel));
@@ -162,17 +167,22 @@ async function fetchDays(name){
       e.count+=c.count; e.level=Math.max(e.level,c.level); byDate.set(c.date,e);
     }
   }
-  const factor=Math.sqrt(names.length);
-  return [...byDate.values()].sort((a,b)=>a.date<b.date?-1:1).map(d=>({
-    ...d, level:names.length>1?ContributionGarden.absoluteLevel(Math.round(d.count/factor)):d.level}));
+  teamSize=names.length;
+  const now=new Date();
+  const todayStr=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+  return ContributionGarden.trimFutureDays([...byDate.values()].sort((a,b)=>a.date<b.date?-1:1),todayStr);
 }
 function render(){
-  const shown=scaleMode==='absolute'
-    ? days.map(d=>({...d,level:ContributionGarden.absoluteLevel(d.count)}))
+  const factor=Math.sqrt(teamSize);
+  const shown=(scaleMode==='absolute'||teamSize>1)
+    ? days.map(d=>({...d,level:ContributionGarden.absoluteLevel(Math.round(d.count/factor))}))
     : days.map(d=>({...d,level:d.count>=20?5:d.level}));
   const period=yearSel==='last'?undefined:(gardenLang==='en'?String(yearSel):yearSel+' 年');
-  const teamTitle=username.includes(',')?username.split(',').map(x=>x.trim()).join(' + ')+(gardenLang==='en'?"'s team garden":' 的团队花园'):undefined;
-  svgText=ContributionGarden.renderGardenSVG(shown,username,previewNight?'night':theme,sourceLabel,{type:gardenType,lang:gardenLang,period,title:teamTitle});
+  const teamTitle=username.includes(',')?username.split(',').join(' + ')+(gardenLang==='en'?"'s team garden":' 的团队花园'):undefined;
+  const currentPeriod=yearSel==='last'||Number(yearSel)>=yearNow;
+  const now=new Date();
+  const todayStr=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+  svgText=ContributionGarden.renderGardenSVG(shown,username,previewNight?'night':theme,sourceLabel,{type:gardenType,lang:gardenLang,period,title:teamTitle,today:currentPeriod?todayStr:null,streakGrace:currentPeriod});
   $('#stage').innerHTML=svgText;
   $('#yaml').textContent=`name: Contribution Garden
 on:
@@ -205,17 +215,18 @@ jobs:
           git push`;
 }
 async function load(name,useDemo){
-  username=(name||'').trim()||'qryctx';
-  if(!username.split(',').every(u=>/^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$/.test(u.trim()))){
+  const names=ContributionGarden.parseUsernames(name);
+  username=names.join(',')||'qryctx';
+  if(!names.length||!names.every(u=>/^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$/.test(u))){
     $('#status').textContent='这不像一个 GitHub 用户名（字母、数字、连字符，最多 39 位）。';return;}
   $('#status').textContent='正在种花…';
   $('#go').disabled=true; $('#go').textContent='种花中…';
-  if(useDemo){days=ContributionGarden.demoDays(username);sourceLabel='示例数据（演示）';
+  if(useDemo){teamSize=1;days=ContributionGarden.demoDays(username);sourceLabel='示例数据（演示）';
     $('#status').textContent='当前是示例花园，输入你的 GitHub 用户名生成真实花园。';render();
     $('#go').disabled=false; $('#go').textContent='生成我的花园';return;}
   try{days=await fetchDays(username);sourceLabel='GitHub 公开贡献数据';
     $('#status').textContent='已生成 '+username+' 的真实贡献花园。';}
-  catch(e){days=ContributionGarden.demoDays(username);sourceLabel='示例数据（真实数据读取失败）';
+  catch(e){teamSize=1;days=ContributionGarden.demoDays(username);sourceLabel='示例数据（真实数据读取失败）';
     $('#status').textContent='真实贡献数据读取失败，已用示例数据演示效果；通过 GitHub Action 安装后不受此限制。';}
   render();
   $('#go').disabled=false; $('#go').textContent='生成我的花园';
@@ -225,8 +236,8 @@ $('#demo').onclick=()=>load($('#user').value,true);
 $('#user').addEventListener('keydown',e=>{if(e.key==='Enter')load($('#user').value,false)});
 $('#themes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;theme=b.dataset.theme;
   document.querySelectorAll('#themes button').forEach(x=>x.classList.toggle('on',x===b));render();});
-document.querySelectorAll('#types button').forEach(b=>b.onclick=()=>{gardenType=b.dataset.type;
-  document.querySelectorAll('#types button').forEach(x=>x.classList.toggle('on',x===b));render();});
+document.querySelectorAll('#types button[data-type]').forEach(b=>b.onclick=()=>{gardenType=b.dataset.type;
+  document.querySelectorAll('#types button[data-type]').forEach(x=>x.classList.toggle('on',x===b));render();});
 $('#langToggle').onclick=()=>{gardenLang=gardenLang==='zh'?'en':'zh';
   $('#langToggle').textContent=gardenLang==='zh'?'🌐 English garden':'🌐 中文花园';render();};
 function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}

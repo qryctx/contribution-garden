@@ -380,8 +380,7 @@
 
     var total = 0, active = 0, flowers = 0, trees = 0, i, d;
     for (i = 0; i < days.length; i++) { d = days[i]; total += d.count || 0; if (d.level > 0) active++; if (d.level >= 3) flowers++; if (d.level >= 5) trees++; }
-    var streak = 0;
-    for (i = days.length - 1; i >= 0; i--) { if (days[i].level > 0) streak++; else if (i < days.length - 1) break; }
+    var streak = gardenStats(days, options).streak;
 
     /* sky decorations */
     var deco = '', r2 = seededRand(username + '|sky');
@@ -575,7 +574,7 @@
         var m = parseInt(day.date.slice(5, 7), 10) - 1;
         if (m !== lastMonth) { lastMonth = m; if (col - lastLabelCol >= 3) { lastLabelCol = col; grid += '<text x="' + f(gx + col * cw) + '" y="' + (gy0 - 8) + '" font-size="11" fill="' + t.muted + '" ' + '>' + months[m] + '</text>'; } }
       }
-      var isToday = options.today ? day.date === options.today : idx === days.length - 1;
+      var isToday = options.today === undefined ? idx === days.length - 1 : (options.today !== null && day.date === options.today);
       if (!colCells[col]) colCells[col] = '';
       colCells[col] += '<g>' + ((day.count || 0) > 0 || isToday
           ? '<title>' + esc(day.date) + (isToday ? L.today : '') + ' · ' + (day.count || 0) + L.contributions + '</title>' : '') +
@@ -641,7 +640,7 @@
      Action run summary and share captions. The Action is stateless, so a
      moment counts as "just reached" only when the value sits exactly on a
      tier (for a streak, that is literally today). */
-  function gardenStats(days) {
+  function gardenStats(days, options) {
     var s = { total: 0, active: 0, blooms: 0, trees: 0, streak: 0 };
     for (var i = 0; i < days.length; i++) {
       s.total += days[i].count || 0;
@@ -649,15 +648,40 @@
       if (days[i].level >= 3) s.blooms++;
       if (days[i].level >= 5) s.trees++;
     }
+    /* A zero final day is forgiven only while it can still be "today, not
+       over yet" (streakGrace, the default). Past-year gardens pass
+       streakGrace:false so a resting Dec 31 ends the streak honestly. */
+    var grace = !options || options.streakGrace !== false;
     for (i = days.length - 1; i >= 0; i--) {
       if (days[i].level > 0) s.streak++;
-      else if (i < days.length - 1) break;
+      else if (i < days.length - 1 || !grace) break;
     }
     return s;
   }
 
-  function milestones(days, lang) {
-    var s = gardenStats(days), en = lang === 'en';
+  /* Team input is a comma-separated string; the same gardener listed
+     twice (any casing) must not double-count their contributions. */
+  function parseUsernames(input) {
+    var seen = {}, out = [];
+    String(input == null ? '' : input).split(',').forEach(function (part) {
+      var name = part.trim(), key = name.toLowerCase();
+      if (!name || seen[key]) return;
+      seen[key] = 1; out.push(name);
+    });
+    return out;
+  }
+
+  /* Calendars for the current year can include future resting days;
+     they are not history yet and must not end streaks or show as soil.
+     A future-dated day WITH contributions is kept: GitHub dates by UTC,
+     so it can be a real evening contribution west of UTC. */
+  function trimFutureDays(days, today) {
+    if (!today) return days.slice();
+    return days.filter(function (d) { return d.date <= today || (d.count || 0) > 0; });
+  }
+
+  function milestones(days, lang, options) {
+    var s = gardenStats(days, options), en = lang === 'en';
     var cats = [
       { value: s.streak, tiers: [[7, '🔥'], [30, '👑'], [100, '🏆'], [365, '🌟']],
         label: function (n) { return en ? n + '-day streak' : '连续 ' + n + ' 天'; } },
@@ -680,8 +704,8 @@
   }
 
   /* One copy-paste line for sharing the garden, led by the freshest moment. */
-  function shareCaption(days, username, lang) {
-    var s = gardenStats(days), ms = milestones(days, lang), en = lang === 'en';
+  function shareCaption(days, username, lang, options) {
+    var s = gardenStats(days, options), ms = milestones(days, lang, options), en = lang === 'en';
     var lead = ms.filter(function (m) { return m.justReached; })[0] || ms[0];
     var head = lead ? lead.emoji + ' ' + lead.label + (lead.justReached ? (en ? ' — just reached! ' : '，刚刚达成！') : ' · ') : '🌱 ';
     return head + (en
@@ -718,7 +742,7 @@
     return lang === 'en' ? org + "'s org garden" : org + ' 的组织花园';
   }
 
-  var api = { THEMES: THEMES, validatePalette: validatePalette, demoDays: demoDays, renderGardenSVG: renderGardenSVG, seededRand: seededRand, resolveTheme: resolveTheme, absoluteLevel: absoluteLevel, gardenStats: gardenStats, milestones: milestones, shareCaption: shareCaption, orgMembers: orgMembers, orgTitle: orgTitle, ORG_MEMBER_CAP: ORG_MEMBER_CAP };
+  var api = { THEMES: THEMES, validatePalette: validatePalette, demoDays: demoDays, renderGardenSVG: renderGardenSVG, seededRand: seededRand, resolveTheme: resolveTheme, absoluteLevel: absoluteLevel, gardenStats: gardenStats, milestones: milestones, shareCaption: shareCaption, orgMembers: orgMembers, orgTitle: orgTitle, ORG_MEMBER_CAP: ORG_MEMBER_CAP, parseUsernames: parseUsernames, trimFutureDays: trimFutureDays };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.ContributionGarden = api;
 })(typeof window !== 'undefined' ? window : globalThis);

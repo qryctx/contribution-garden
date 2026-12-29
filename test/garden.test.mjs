@@ -275,3 +275,51 @@ test('org members are validated, deduped and capped', async () => {
   assert.ok(gen.includes('membersWithRole'), 'generator fetches org members');
   assert.ok(gen.includes('orgMembers(members.nodes)'), 'generator caps/validates members');
 });
+
+test('team usernames dedupe case-insensitively, empty input is empty', () => {
+  assert.deepEqual(G.parseUsernames(' Alice,alice, bob ,,BOB '), ['Alice', 'bob']);
+  assert.deepEqual(G.parseUsernames(',,,'), []);
+  assert.deepEqual(G.parseUsernames(''), []);
+  assert.deepEqual(G.parseUsernames(null), []);
+});
+
+test('future resting days are trimmed, future contributions kept', () => {
+  const days = [
+    { date: '2026-12-29', level: 3, count: 9 },
+    { date: '2026-12-30', level: 0, count: 0 },
+    { date: '2026-12-31', level: 0, count: 0 },
+  ];
+  assert.deepEqual(G.trimFutureDays(days, '2026-12-29').map(d => d.date), ['2026-12-29']);
+  // UTC-dated evening contribution west of UTC survives the trim.
+  const west = [...days.slice(0, 1), { date: '2026-12-30', level: 2, count: 4 }];
+  assert.equal(G.trimFutureDays(west, '2026-12-29').length, 2);
+});
+
+test('past-year garden: no today ring, no streak grace', () => {
+  // 2025 garden ending in a resting Dec 31 after 10 active days.
+  const days = Array.from({ length: 365 }, (_, i) => ({
+    date: new Date(Date.UTC(2025, 0, 1) + i * 864e5).toISOString().slice(0, 10),
+    level: i >= 354 && i < 364 ? 3 : 0,
+    count: i >= 354 && i < 364 ? 9 : 0,
+  }));
+  assert.equal(G.gardenStats(days).streak, 10, 'grace forgives a zero today');
+  assert.equal(G.gardenStats(days, { streakGrace: false }).streak, 0, 'strict ends at Dec 31');
+  const svg = G.renderGardenSVG(days, 'x', 'spring', 's',
+    { period: '2025 年', today: null, streakGrace: false });
+  assert.ok(!svg.includes('（今天）'), 'Dec 31 of a past year is not today');
+  assert.ok(svg.includes('当前连续 0 天'), 'streak reported honestly');
+  assert.ok(!G.milestones(days, 'zh', { streakGrace: false })
+    .some(m => m.label.includes('连续')), 'no streak milestone from grace');
+});
+
+test('generator and Action share the audit fixes (seam guard)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const gen = readFileSync(new URL('../src/generate.mjs', import.meta.url), 'utf8');
+  assert.ok(page.includes('ContributionGarden.parseUsernames'), 'generator dedupes team input');
+  assert.ok(page.includes("q.set('year',yearSel)"), 'share link carries the year');
+  assert.ok(page.includes('today:currentPeriod?todayStr:null'), 'generator drops today ring for past years');
+  assert.ok(gen.includes('parseUsernames(username)'), 'Action dedupes team input');
+  assert.ok(gen.includes('trimFutureDays('), 'Action trims future resting days');
+  assert.ok(gen.includes('options.today = pastYear ? null : todayStr'), 'Action drops today ring for past years');
+});

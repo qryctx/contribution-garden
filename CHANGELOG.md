@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.23.0 — 2026-12-29
+- Correctness audit fixes: past-year gardens no longer mark Dec 31 as "today" or forgive it in the streak (today ring and streak grace apply only to the current period); future resting days in a current-year calendar are trimmed so they cannot end a streak, while UTC-dated evening contributions are kept
+- Team gardens dedupe usernames case-insensitively in the Action and generator (listing the same gardener twice no longer double-counts); empty username input fails with a clear error instead of writing an empty garden, and org-only gardens no longer require a username
+- Inputs are normalized (`theme: AUTO`, `lang: EN`, padded values work; unknown lang/scale/garden-type warn and fall back); auto theme follows the gardener's timezone date, matching the today ring
+- Generator: share links carry the selected year (and `?year=` is honoured on open); team gardens in absolute scale no longer lose the sqrt(team) scaling; org GraphQL errors now surface their message
+
 ## v1.22.0 — 2026-12-29
 - Three new bloom species join the rotation (12 total): cherry blossom, dandelion clock, orchid — each within the ≤12-node performance budget, seeded deterministically like the rest
 - Static PNG stays generator-only for now: Action-side rasterizing would need a dependency, breaking the zero-dependency design (docs/ARCHITECTURE.md); roadmap notes the constraint

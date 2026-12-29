@@ -4,7 +4,7 @@ Where Contribution Garden stands and what comes next. Honest version:
 the product is feature-complete for v1; the bottleneck now is discovery,
 not features.
 
-## Shipped (v1.22)
+## Shipped (v1.23)
 
 - **Renderer** — dependency-free animated SVG, 12 bloom species, 6 garden
   types (flower/vegetable/orchard/forest/aquarium/space), growing cat,
@@ -20,6 +20,8 @@ not features.
   SVG/PNG download, copy-paste configs
 - **Community** — theme + species request templates, garden wall,
   Marketplace listing, CI with visual snapshot guard
+- **Correctness** — past-year today/streak honesty, future-day trim,
+  team dedupe, input normalization, share-link year (v1.23 audit)
 
 ## Next, in priority order
 
