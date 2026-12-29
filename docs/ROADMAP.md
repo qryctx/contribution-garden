@@ -4,7 +4,7 @@ Where Contribution Garden stands and what comes next. Honest version:
 the product is feature-complete for v1; the bottleneck now is discovery,
 not features.
 
-## Shipped (v1.23)
+## Shipped (v1.24)
 
 - **Renderer** — dependency-free animated SVG, 12 bloom species, 6 garden
   types (flower/vegetable/orchard/forest/aquarium/space), growing cat,
@@ -28,8 +28,10 @@ not features.
 ### P0 — Discovery (the real bottleneck)
 - [ ] Cold-start posts (linux.do / Show HN / X) — drafts ready, awaiting
       maintainer go-ahead
-- [ ] Verify the one-click install end-to-end with a fresh account,
-      including the "no profile repo yet" path
+- [~] One-click install verified by code + live API probes (2026-12-29):
+      profile-repo/default-branch lookup, no-profile-repo create-form
+      redirect, non-main branch URL encoding, timeout fallback. A true
+      fresh-account click-through still needs a human with a new account
 
 ### P1 — Retention & sharing
 - [x] Milestone moments worth screenshotting (first tree, 100-day streak)
@@ -40,7 +42,9 @@ not features.
 
 ### P2 — New surfaces
 - [x] Org gardens (whole organization in one plot, first 50 visible
-      members, API cost bounded) (v1.21)
+      members, API cost bounded) (v1.21; member merge simulated against
+      real public org data 2026-12-29 — GraphQL path itself still
+      unexercised without an org token)
 - [ ] Static PNG in the Action (generator already downloads PNG;
       Action-side rasterizing needs a dependency, breaking the
       zero-dependency rule — needs a dependency-free path or stays

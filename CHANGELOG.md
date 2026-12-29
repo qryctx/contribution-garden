@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.24.0 — 2026-12-29
+- Verification round (one-click install / org gardens / generator data path): generator data fetch and install repo-check now time out instead of hanging (a stalled API no longer leaves a blank install tab or an endless spinner)
+- Unknown GitHub username in the generator now says so ("找不到用户 X") instead of a generic read failure; malformed contribution payloads fall back to clearly-labelled sample data, never rendered as real
+- Org member fetch retries transient failures like the per-user fetch and fails with a friendly message; the member-cap warning only fires when the cap actually truncated the org
+
 ## v1.23.0 — 2026-12-29
 - Correctness audit fixes: past-year gardens no longer mark Dec 31 as "today" or forgive it in the streak (today ring and streak grace apply only to the current period); future resting days in a current-year calendar are trimmed so they cannot end a streak, while UTC-dated evening contributions are kept
 - Team gardens dedupe usernames case-insensitively in the Action and generator (listing the same gardener twice no longer double-counts); empty username input fails with a clear error instead of writing an empty garden, and org-only gardens no longer require a username

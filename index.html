@@ -159,12 +159,16 @@ async function fetchDays(name){
   const names=ContributionGarden.parseUsernames(name);
   const byDate=new Map();
   for(const n of names){
-    const res=await fetch('https://github-contributions-api.jogruber.de/v4/'+encodeURIComponent(n)+'?y='+encodeURIComponent(yearSel));
+    const res=await fetch('https://github-contributions-api.jogruber.de/v4/'+encodeURIComponent(n)+'?y='+encodeURIComponent(yearSel),
+      {signal:AbortSignal.timeout(15000)});
+    if(res.status===404) throw new Error('notfound:'+n);
     if(!res.ok) throw new Error('fetch failed for '+n);
     const data=await res.json();
+    if(!Array.isArray(data.contributions)) throw new Error('bad data for '+n);
     for(const c of data.contributions){
+      if(!c||typeof c.date!=='string') continue;
       const e=byDate.get(c.date)||{date:c.date,level:0,count:0};
-      e.count+=c.count; e.level=Math.max(e.level,c.level); byDate.set(c.date,e);
+      e.count+=Number(c.count)||0; e.level=Math.max(e.level,Number(c.level)||0); byDate.set(c.date,e);
     }
   }
   teamSize=names.length;
@@ -227,7 +231,9 @@ async function load(name,useDemo){
   try{days=await fetchDays(username);sourceLabel='GitHub 公开贡献数据';
     $('#status').textContent='已生成 '+username+' 的真实贡献花园。';}
   catch(e){teamSize=1;days=ContributionGarden.demoDays(username);sourceLabel='示例数据（真实数据读取失败）';
-    $('#status').textContent='真实贡献数据读取失败，已用示例数据演示效果；通过 GitHub Action 安装后不受此限制。';}
+    $('#status').textContent=String(e&&e.message||'').startsWith('notfound:')
+      ? 'GitHub 上找不到用户 '+String(e.message).slice(9)+'，已用示例数据演示效果；检查一下用户名拼写。'
+      : '真实贡献数据读取失败，已用示例数据演示效果；通过 GitHub Action 安装后不受此限制。';}
   render();
   $('#go').disabled=false; $('#go').textContent='生成我的花园';
 }
@@ -262,7 +268,8 @@ $('#install').onclick=async()=>{
   const go=url=>{ if(tab) tab.location=url; else window.open(url,'_blank'); };
   let branch='main';
   try{
-    const res=await fetch('https://api.github.com/repos/'+encodeURIComponent(owner)+'/'+encodeURIComponent(owner));
+    const res=await fetch('https://api.github.com/repos/'+encodeURIComponent(owner)+'/'+encodeURIComponent(owner),
+      {signal:AbortSignal.timeout(8000)});
     if(res.status===404){
       // No profile repo yet: pre-fill GitHub's create-repo form instead of dead-ending on a 404.
       const create=new URLSearchParams({name:owner,visibility:'public',description:'🌱 My GitHub profile'});

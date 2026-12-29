@@ -84,15 +84,26 @@ async function fetchUser(login) {
 // GraphQL (public members for the default token; a PAT with read:org
 // sees private members too), capped so API cost stays bounded.
 if (org) {
-  const res = await fetch('https://api.github.com/graphql', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', 'User-Agent': 'contribution-garden' },
-    body: JSON.stringify({
-      query: 'query($login:String!){ organization(login:$login){ membersWithRole(first:100){ totalCount nodes{ login } } } }',
-      variables: { login: org },
-    }),
-    signal: AbortSignal.timeout(15000),
-  });
+  let res;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      res = await fetch('https://api.github.com/graphql', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', 'User-Agent': 'contribution-garden' },
+        body: JSON.stringify({
+          query: 'query($login:String!){ organization(login:$login){ membersWithRole(first:100){ totalCount nodes{ login } } } }',
+          variables: { login: org },
+        }),
+        signal: AbortSignal.timeout(15000),
+      });
+      if (res.ok || res.status < 500) break;
+      console.warn(`GitHub GraphQL ${res.status} for org ${org}, retrying (${attempt}/3)…`);
+    } catch (e) {
+      if (attempt === 3) { console.error(`Network error talking to GitHub (org ${org}): ${e.message}`); process.exit(1); }
+      console.warn(`Network hiccup (${e.message}), retrying (${attempt}/3)…`);
+    }
+    await new Promise(r => setTimeout(r, attempt * 2000));
+  }
   if (!res.ok) { console.error(`GitHub GraphQL request failed for org ${org}: ${res.status} ${await res.text()}`); process.exit(1); }
   const orgJson = await res.json();
   const members = orgJson.data?.organization?.membersWithRole;
@@ -103,7 +114,7 @@ if (org) {
   }
   usernames = orgMembers(members.nodes);
   if (!usernames.length) { console.error(`Organization "${org}" has no visible members to plant.`); process.exit(1); }
-  if (members.totalCount > usernames.length) {
+  if (members.totalCount > ORG_MEMBER_CAP && usernames.length >= ORG_MEMBER_CAP) {
     console.warn(`Org garden capped at ${ORG_MEMBER_CAP} members (${members.totalCount} total); planting the first ${usernames.length}.`);
   }
   console.log(`🏢 Org garden for ${org}: ${usernames.length} gardeners`);

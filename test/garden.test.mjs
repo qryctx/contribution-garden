@@ -323,3 +323,16 @@ test('generator and Action share the audit fixes (seam guard)', async () => {
   assert.ok(gen.includes('trimFutureDays('), 'Action trims future resting days');
   assert.ok(gen.includes('options.today = pastYear ? null : todayStr'), 'Action drops today ring for past years');
 });
+
+test('verification round: timeouts, honest 404, org retry (seam guard)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const gen = readFileSync(new URL('../src/generate.mjs', import.meta.url), 'utf8');
+  assert.ok(page.includes("AbortSignal.timeout(15000)"), 'generator data fetch times out');
+  assert.ok(page.includes("AbortSignal.timeout(8000)"), 'install repo check times out, no blank tab forever');
+  assert.ok(page.includes("'notfound:'+n"), 'unknown user is distinguished from a fetch failure');
+  assert.ok(page.includes('Array.isArray(data.contributions)'), 'malformed API payload falls back, labelled');
+  assert.ok(page.includes('示例数据（真实数据读取失败）'), 'fallback stays labelled as sample data');
+  assert.ok(gen.includes('Network error talking to GitHub (org'), 'org fetch fails friendly, not a stack trace');
+  assert.ok(gen.includes('members.totalCount > ORG_MEMBER_CAP'), 'cap warning only when actually capped');
+});
